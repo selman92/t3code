@@ -449,7 +449,10 @@ export function deriveRunningSubagents(input: {
     if (existing === undefined || (existing.childKey === null && childKey !== null)) {
       byTaskId.set(taskId, {
         childKey,
-        providerInstanceId: item.providerInstanceId ?? existing?.providerInstanceId,
+        // A linked environment's instance id can name a different account here.
+        providerInstanceId: item.remoteChild
+          ? undefined
+          : (item.providerInstanceId ?? existing?.providerInstanceId),
       });
     }
   }

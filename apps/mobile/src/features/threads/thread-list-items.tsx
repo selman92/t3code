@@ -2991,7 +2991,10 @@ export function threadRowItemNode(
       const { subagents } = content;
       if (!subagents || subagents.total <= 0) return null;
       return (
-        <View className="h-4 flex-row items-center gap-1.5 rounded-full bg-foreground/10 px-1.5">
+        <View
+          className="flex-row items-center gap-1.5 rounded-full bg-foreground/10 px-1.5"
+          style={{ height: content.metrics.metadataLineHeight }}
+        >
           {subagents.byProvider.map(({ instanceId, provider, count }) => (
             <View key={instanceId} className="flex-row items-center gap-1">
               <ProviderInstanceIcon

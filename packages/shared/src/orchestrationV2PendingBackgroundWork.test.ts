@@ -596,6 +596,7 @@ describe("deriveRunningSubagents", () => {
       origin: "app_owned",
       subagentId: id,
       childThreadId: null,
+      providerInstanceId: "codex" as never,
       remoteChild,
     });
     const input = {
@@ -607,7 +608,8 @@ describe("deriveRunningSubagents", () => {
     expect(derivePendingBackgroundWork(input)).toMatchObject([
       { taskId: "follow-up-1", kind: "subagent" },
     ]);
-    expect(deriveRunningSubagents(input).count).toBe(1);
+    // Its instance id belongs to the linked environment, so no provider here claims it.
+    expect(deriveRunningSubagents(input)).toEqual({ count: 1, providers: [] });
   });
 
   it("returns 0 when the latest run is rolled back and skips items from rolled-back runs", () => {

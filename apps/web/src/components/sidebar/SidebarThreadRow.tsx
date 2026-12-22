@@ -271,6 +271,8 @@ const DIMMED_PROJECT_ICON_CLASS_NAME =
 export function SidebarProviderStack(props: {
   thread: SidebarThreadSummary;
   providerEntryByInstanceId: ReadonlyMap<string, SidebarProviderEntry>;
+  /** Set beside the running subagents badge, so the lead stands out from the agents it runs. */
+  emphasized?: boolean;
 }) {
   const stack = resolveThreadProviderStack(props.thread);
   const currentInstanceId = stack[stack.length - 1]!;
@@ -289,8 +291,7 @@ export function SidebarProviderStack(props: {
       acpRegistryIconUrl={currentEntry.acpRegistryIconUrl}
       showBadge={showInstanceBadge}
       size="compact"
-      // The lead stands at full strength beside the subagents it runs.
-      iconClassName={(props.thread.runningSubagentCount ?? 0) > 0 ? "" : "opacity-60"}
+      iconClassName={props.emphasized ? "" : "opacity-60"}
     />
   );
   if (stack.length === 1) {
@@ -337,7 +338,7 @@ function SidebarSubagentsBadge(props: {
     },
   )}`;
   const groups = byProvider.map(({ instanceId, provider, count }) => ({
-    instanceId,
+    key: instanceId as string,
     name: provider.displayName,
     count,
     icon: (
@@ -353,12 +354,22 @@ function SidebarSubagentsBadge(props: {
       />
     ),
   }));
+  if (other > 0) {
+    groups.push({
+      key: "",
+      name: gt`Other`,
+      count: other,
+      icon: <BotIcon aria-hidden className="size-3 shrink-0 text-icon-muted" />,
+    });
+  }
+  // An older server sends only the total, which the label already says.
+  const listed = byProvider.length > 0 ? groups : [];
   return (
     <SharedTooltipTrigger
       render={
         <span
           role="img"
-          aria-label={[label, ...groups.map(({ name, count }) => `${name} ${count}`)].join(", ")}
+          aria-label={[label, ...listed.map(({ name, count }) => `${name} ${count}`)].join(", ")}
           className="inline-flex h-4 shrink-0 items-center gap-1.5 rounded-full bg-foreground/9 px-1.5 text-secondary-label text-xs tabular-nums"
         />
       }
@@ -366,8 +377,8 @@ function SidebarSubagentsBadge(props: {
       label={
         <>
           {label}
-          {groups.map(({ instanceId, icon, name, count }) => (
-            <span key={instanceId} className="flex items-center gap-1.5">
+          {listed.map(({ key, icon, name, count }) => (
+            <span key={key} className="flex items-center gap-1.5">
               {icon}
               {name}
               <span className="ms-auto ps-4 tabular-nums">{count}</span>
@@ -376,18 +387,12 @@ function SidebarSubagentsBadge(props: {
         </>
       }
     >
-      {groups.map(({ instanceId, icon, count }) => (
-        <span key={instanceId} className="inline-flex items-center gap-1">
+      {groups.map(({ key, icon, count }) => (
+        <span key={key} className="inline-flex items-center gap-1">
           {icon}
           {count > 1 ? count : null}
         </span>
       ))}
-      {other > 0 ? (
-        <span className="inline-flex items-center gap-1">
-          <BotIcon aria-hidden className="size-3 shrink-0 text-icon-muted" />
-          {other > 1 ? other : null}
-        </span>
-      ) : null}
     </SharedTooltipTrigger>
   );
 }
@@ -1682,6 +1687,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     <SidebarProviderStack
       thread={thread}
       providerEntryByInstanceId={props.providerEntryByInstanceId}
+      emphasized={
+        (thread.runningSubagentCount ?? 0) > 0 &&
+        !props.layout.hidden.some((token) => token.id === "subagents")
+      }
     />
   );
   const activityTime = <RelativeTimeLabel timestamp={resolveThreadActivityTimestamp(thread)} />;
