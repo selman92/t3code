@@ -7,9 +7,14 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
+import { observeVisibleAnimation } from "../../lib/visibleAnimation";
 import { cn } from "../../lib/utils";
 
 const GroupedRows = createContext(false);
+const CardSurface = createContext(false);
+
+export type WorkLogSurface = "plain" | "card" | "card-overlay";
+export type WorkLogStatus = "idle" | "running" | "success" | "error" | "warning";
 
 /** Groups may span virtualized timeline items. Each part owns its trailing space. */
 export function WorkLogBlock({
@@ -24,10 +29,10 @@ export function WorkLogBlock({
   return (
     <div
       className={
-        continues || layout === "group-header"
-          ? "pb-0"
-          : layout === "group-content"
-            ? "pb-1"
+        layout === "group-header"
+          ? "pb-0.5"
+          : continues || layout === "group-content"
+            ? "pb-1.5"
             : "pb-2"
       }
     >
@@ -39,7 +44,9 @@ export function WorkLogBlock({
 export function WorkLogList({ children }: { children: ReactNode }) {
   return (
     <GroupedRows value>
-      <div className="flex min-w-0 flex-col ps-4">{children}</div>
+      <div className="relative ms-3 mt-1 flex min-w-0 flex-col gap-0.5 border-s border-border/65 ps-3 py-0.5">
+        {children}
+      </div>
     </GroupedRows>
   );
 }
@@ -49,34 +56,111 @@ type RowContent = {
   label: ReactNode;
   trailing?: ReactNode;
   wrapLabel?: boolean;
+  surface?: WorkLogSurface;
+  status?: WorkLogStatus;
+  expanded?: boolean;
+  animateEnter?: boolean;
 };
 
 const focusRingClassName =
-  "rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70";
+  "rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70";
 
 type LineProps = Omit<ComponentProps<"div">, "className" | "style" | "children">;
 
-function WorkLogLine({ icon, label, trailing, wrapLabel, ...lineProps }: RowContent & LineProps) {
+function WorkLogIconBadge({
+  icon,
+  surface,
+  status,
+  grouped,
+}: {
+  icon: ReactNode;
+  surface: WorkLogSurface;
+  status: WorkLogStatus;
+  grouped: boolean;
+}) {
+  if (surface === "plain") {
+    return (
+      <span className="relative min-w-6 shrink-0 leading-0">
+        <span className="inline-block h-6 min-w-6 overflow-hidden align-[calc(0.5cap_-_0.75rem)]">
+          <span className="flex size-full items-center justify-center">{icon}</span>
+        </span>
+      </span>
+    );
+  }
+  const sizeClass = grouped ? "size-5.5" : "size-6";
+  const shapeClass = status === "running" ? "rounded-full" : "rounded-md";
+  return (
+    <span className={cn("relative inline-flex shrink-0 items-center justify-center", sizeClass)}>
+      <span
+        className={cn(
+          "relative flex size-full items-center justify-center ring-1 transition-[background-color,box-shadow,color,border-radius] duration-200",
+          shapeClass,
+          surface === "card-overlay"
+            ? "bg-transparent ring-transparent"
+            : status === "running"
+              ? "bg-primary/10 ring-primary/25 text-primary"
+              : status === "error"
+                ? "bg-destructive/10 ring-destructive/25 text-destructive"
+                : status === "warning"
+                  ? "bg-warning/10 ring-warning/30 text-warning"
+                  : status === "success"
+                    ? "bg-success/10 ring-success/25 text-success"
+                    : "bg-muted/65 ring-border/60 group-hover/timeline-row:bg-muted group-hover/timeline-row:ring-border",
+        )}
+      >
+        {icon}
+        {surface === "card" && status === "running" ? (
+          <svg
+            aria-hidden
+            viewBox="0 0 24 24"
+            className="tool-orbit-spin pointer-events-none absolute -inset-px size-[calc(100%+2px)] text-primary"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="11"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeDasharray="18 52"
+            />
+          </svg>
+        ) : null}
+      </span>
+    </span>
+  );
+}
+
+function WorkLogLine({
+  icon,
+  label,
+  trailing,
+  wrapLabel,
+  surface = "plain",
+  status = "idle",
+  grouped = false,
+  ...lineProps
+}: Omit<RowContent, "expanded" | "animateEnter"> & LineProps & { grouped?: boolean }) {
   return (
     <div
       {...lineProps}
       className={cn(
-        "flex min-h-6 min-w-0 gap-1.5 text-sm leading-relaxed select-none [&_*]:select-none",
+        "flex min-h-6 min-w-0 gap-2 text-sm leading-relaxed select-none [&_*]:select-none",
         wrapLabel ? "items-start" : "items-center",
         lineProps.role === "button" && focusRingClassName,
       )}
     >
-      <div className="flex min-w-0 flex-1 items-baseline gap-1.5">
+      <div className={cn("flex min-w-0 flex-1 gap-2", wrapLabel ? "items-start" : "items-center")}>
         {icon ? (
-          <span className="relative min-w-6 shrink-0 leading-0">
-            <span className="inline-block h-6 min-w-6 overflow-hidden align-[calc(0.5cap_-_0.75rem)]">
-              <span className="flex size-full items-center justify-center">{icon}</span>
-            </span>
+          <span className={cn(wrapLabel && "mt-0.5")}>
+            <WorkLogIconBadge icon={icon} surface={surface} status={status} grouped={grouped} />
           </span>
         ) : null}
         <div
           className={cn(
-            "min-w-0 flex-1 text-secondary-label",
+            "min-w-0 flex-1 text-secondary-label transition-colors duration-150",
+            surface === "card" && "group-hover/timeline-row:text-foreground/95",
             // A wrapped label with no spaces still has to break, or the lane clips it unmarked.
             wrapLabel ? "wrap-anywhere" : "truncate [&_*]:whitespace-nowrap",
           )}
@@ -89,8 +173,66 @@ function WorkLogLine({ icon, label, trailing, wrapLabel, ...lineProps }: RowCont
   );
 }
 
-function useRowClassName(interactive: boolean, focusable = interactive) {
+function useRowClassName({
+  interactive,
+  focusable = interactive,
+  surface = "plain",
+  status = "idle",
+  expanded = false,
+  animateEnter = false,
+}: {
+  interactive: boolean;
+  focusable?: boolean;
+  surface?: WorkLogSurface;
+  status?: WorkLogStatus;
+  expanded?: boolean;
+  animateEnter?: boolean;
+}) {
   const grouped = use(GroupedRows);
+  if (surface === "card-overlay") {
+    return cn(
+      "relative w-full min-w-0 text-left",
+      grouped ? "rounded-md px-2 py-1" : "rounded-lg border border-transparent px-2.5 py-1.5",
+    );
+  }
+  if (surface === "card") {
+    return cn(
+      "group/timeline-row relative w-full min-w-0 overflow-hidden text-left transition-[background-color,border-color,box-shadow] duration-150",
+      grouped
+        ? cn(
+            "rounded-md px-2 py-1",
+            expanded
+              ? "bg-card/85 ring-1 ring-border/75 shadow-2xs"
+              : status === "running"
+                ? "bg-primary/[0.06] ring-1 ring-primary/25"
+                : status === "error"
+                  ? "bg-destructive/[0.045] ring-1 ring-destructive/20"
+                  : status === "warning"
+                    ? "bg-warning/[0.05] ring-1 ring-warning/25"
+                    : interactive
+                      ? "hover:bg-muted/50"
+                      : undefined,
+          )
+        : cn(
+            "rounded-lg border px-2.5 py-1.5",
+            expanded
+              ? "border-border/90 bg-card/85 shadow-xs"
+              : status === "running"
+                ? "border-primary/30 bg-card/75 shadow-2xs"
+                : status === "error"
+                  ? "border-destructive/30 bg-destructive/[0.04]"
+                  : status === "warning"
+                    ? "border-warning/35 bg-warning/[0.05]"
+                    : cn(
+                        "border-border/55 bg-card/45",
+                        interactive && "hover:border-border/90 hover:bg-card/80 hover:shadow-2xs",
+                      ),
+          ),
+      interactive && "cursor-pointer",
+      focusable && focusRingClassName,
+      animateEnter && "tool-row-enter",
+    );
+  }
   return cn(
     "group/timeline-row relative w-full min-w-0 rounded-md px-0.5 text-left transition-colors",
     grouped ? "py-0" : "py-0.5",
@@ -99,17 +241,53 @@ function useRowClassName(interactive: boolean, focusable = interactive) {
   );
 }
 
+function LiveSweepEdge() {
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute inset-x-0 top-0 h-px overflow-hidden rounded-t-lg"
+    >
+      <span className="tool-border-sweep block h-full w-1/3 bg-gradient-to-r from-transparent via-primary/75 to-transparent" />
+    </span>
+  );
+}
+
 export function WorkLogButton({
   icon,
   label,
   trailing,
   wrapLabel = false,
+  surface = "plain",
+  status = "idle",
+  expanded = false,
+  animateEnter = false,
   ...buttonProps
 }: RowContent & Omit<ComponentProps<"button">, "className" | "style" | "children">) {
-  const className = useRowClassName(true);
+  const grouped = use(GroupedRows);
+  const className = useRowClassName({
+    interactive: true,
+    surface,
+    status,
+    expanded,
+    animateEnter,
+  });
   return (
-    <button {...buttonProps} type="button" className={className}>
-      <WorkLogLine icon={icon} label={label} trailing={trailing} wrapLabel={wrapLabel} />
+    <button
+      {...buttonProps}
+      ref={status === "running" ? observeVisibleAnimation : undefined}
+      type="button"
+      className={className}
+    >
+      {surface === "card" && status === "running" ? <LiveSweepEdge /> : null}
+      <WorkLogLine
+        icon={icon}
+        label={label}
+        trailing={trailing}
+        wrapLabel={wrapLabel}
+        surface={surface}
+        status={status}
+        grouped={grouped}
+      />
     </button>
   );
 }
@@ -127,24 +305,46 @@ export function WorkLogRow({
   label,
   trailing,
   wrapLabel = false,
+  surface = "plain",
+  status = "idle",
+  expanded = false,
+  animateEnter = false,
   toggle,
   children,
   ...rowProps
 }: RowContent & RowProps) {
-  const className = useRowClassName(rowProps.onClick !== undefined, false);
+  const grouped = use(GroupedRows);
+  const className = useRowClassName({
+    interactive: rowProps.onClick !== undefined,
+    focusable: false,
+    surface,
+    status,
+    expanded,
+    animateEnter,
+  });
   const detailsId = useId();
   return (
-    <div {...rowProps} className={className}>
-      <WorkLogLine
-        aria-controls={toggle ? detailsId : undefined}
-        {...toggle}
-        icon={icon}
-        label={label}
-        trailing={trailing}
-        wrapLabel={wrapLabel}
-      />
-      {toggle ? <div id={detailsId}>{children}</div> : children}
-    </div>
+    <CardSurface value={surface === "card"}>
+      <div
+        {...rowProps}
+        ref={status === "running" ? observeVisibleAnimation : undefined}
+        className={className}
+      >
+        {surface === "card" && status === "running" ? <LiveSweepEdge /> : null}
+        <WorkLogLine
+          aria-controls={toggle ? detailsId : undefined}
+          {...toggle}
+          icon={icon}
+          label={label}
+          trailing={trailing}
+          wrapLabel={wrapLabel}
+          surface={surface}
+          status={status}
+          grouped={grouped}
+        />
+        {toggle ? <div id={detailsId}>{children}</div> : children}
+      </div>
+    </CardSurface>
   );
 }
 
@@ -160,6 +360,7 @@ export function WorkLogDetails({
 
   followLive?: boolean;
 }) {
+  const inCard = use(CardSurface);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const atLiveEdgeRef = useRef(true);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- pins the scroller's scrollTop to the bottom after each commit while following live output
@@ -177,14 +378,22 @@ export function WorkLogDetails({
         atLiveEdgeRef.current = scrollHeight - scrollTop - clientHeight <= LIVE_EDGE_PX;
       }}
       className={cn(
-        "cursor-auto",
+        "tool-details-enter cursor-auto",
         kind === "text"
-          ? "ms-7 flex max-h-96 flex-col gap-3 overflow-auto px-0.5 py-1 select-text"
+          ? inCard
+            ? "mt-2 flex max-h-96 flex-col gap-3 overflow-auto border-t border-border/50 pt-2 ps-2.5 border-s-2 border-s-primary/25 select-text"
+            : "ms-3 mt-1 flex max-h-96 flex-col gap-3 overflow-auto border-s-2 border-primary/25 ps-3.5 py-1 select-text"
           : kind === "panel"
-            ? "ms-1 mt-0.5 mb-1.5 pb-2"
+            ? inCard
+              ? "mt-2 border-t border-border/50 pt-2 pb-0.5"
+              : "ms-1 mt-0.5 mb-1.5 pb-2"
             : kind === "compact-panel"
-              ? "ms-1 my-0.5"
-              : "ms-1 mt-1",
+              ? inCard
+                ? "mt-1.5 border-t border-border/50 pt-1.5"
+                : "ms-1 my-0.5"
+              : inCard
+                ? "mt-2 border-t border-border/50 pt-2"
+                : "ms-1 mt-1",
       )}
       onClick={(event) => event.stopPropagation()}
       onPointerDown={(event) => event.stopPropagation()}

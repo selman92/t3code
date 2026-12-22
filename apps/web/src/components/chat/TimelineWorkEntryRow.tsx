@@ -718,8 +718,20 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
       }
     : undefined;
 
+  const isInProgress = workEntry.toolLifecycleStatus === "inProgress";
+  const rowStatus = showWarningIndicator
+    ? "warning"
+    : showDestructiveRowStyle || showFailedIndicator
+      ? "error"
+      : isInProgress
+        ? "running"
+        : "idle";
+
   return (
     <WorkLogRow
+      surface="card"
+      status={rowStatus}
+      expanded={expanded}
       data-work-entry-id={workEntry.id}
       data-v2-item-type={workEntry.projectedItem?.item.type}
       data-v2-item-visibility={workEntry.projectedItem?.visibility}
@@ -746,15 +758,15 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
       wrapLabel={wrapLabel}
       icon={
         <span
-          className={iconWrapperClass}
+          className={cn(iconWrapperClass, "size-3.5")}
           role={showFailedIndicator ? "img" : undefined}
           aria-label={showFailedIndicator ? gt`Tool call failed` : undefined}
         >
           <ToolActivityIconView
             icon={entryToolIcon}
             fallbackName={entryIconName}
-            className="block size-4 shrink-0 stroke-2"
-            muted
+            className="block size-3.5 shrink-0 stroke-2"
+            muted={!isInProgress}
           />
         </span>
       }
@@ -856,17 +868,17 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
           {canExpandProjectedItem ? (
             <span
               className={cn(
-                "flex size-4 shrink-0 items-center justify-center",
-                wrapLabel && "mt-1",
+                "flex size-5 shrink-0 items-center justify-center rounded-md transition-colors group-hover/timeline-row:bg-muted/60",
+                wrapLabel && "mt-0.5",
                 !expanded &&
-                  "opacity-0 transition-opacity group-hover/timeline-row:opacity-100 group-focus-within/timeline-row:opacity-100 pointer-coarse:opacity-100",
+                  "opacity-45 transition-opacity group-hover/timeline-row:opacity-100 group-focus-within/timeline-row:opacity-100 pointer-coarse:opacity-100",
               )}
               aria-hidden
             >
               <ChevronRightIcon
                 className={cn(
-                  "size-3 shrink-0 text-icon-muted opacity-70 transition-transform duration-200",
-                  expanded && "rotate-90",
+                  "size-3.5 shrink-0 text-icon-muted transition-transform duration-200",
+                  expanded && "rotate-90 text-foreground/80",
                 )}
               />
             </span>
