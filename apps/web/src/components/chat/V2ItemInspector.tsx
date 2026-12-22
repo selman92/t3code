@@ -1,6 +1,5 @@
 import { T, Var, useGT, useMessages } from "gt-react";
 import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";
-import { observeVisibleAnimation } from "../../lib/visibleAnimation";
 import type { ToolCallDiffTarget } from "../../diffPanelStore";
 import type {
   EnvironmentId,
@@ -20,7 +19,7 @@ import {
   turnItemOutputText,
 } from "@t3tools/client-runtime/work-log/item-detail";
 import { useFormattingLocale } from "~/i18n/I18nProvider";
-import { ExternalLinkIcon } from "lucide-react";
+import { CheckIcon, ExternalLinkIcon } from "lucide-react";
 import { memo, type ReactNode, Suspense, use } from "react";
 
 import { canOpenLinksInApp, resolveLinkTarget } from "../../browser/browserLinkTarget";
@@ -42,6 +41,7 @@ import { CommandOutputPanel, useCommandOutputStreaming } from "./CommandOutputPa
 import { resolveExternalWebLinkHref } from "./externalLinkContextMenu";
 import type { ExpandedImagePreview } from "./ExpandedImagePreview";
 import { ShellCommandBlock } from "./ShellCommandBlock";
+import { TASK_STEP_STATUS_LABEL } from "./ThreadDetailsTasks";
 import type { TurnItemSource } from "./timelineRowContext";
 import {
   fileChangeInspectorPaths,
@@ -354,17 +354,15 @@ function ToolCallBody(
                 const { key, text, inlineJson } = argument;
                 const language = toolArgumentLanguage(argument, props.tool);
                 return (
-                  <div key={key} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <div key={key}>
                     <span className="rounded bg-muted/75 px-1.5 py-px text-muted-foreground">
                       {key}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      {language ? (
-                        <StructuredValue value={text} language={language} inline={inlineJson} />
-                      ) : (
-                        text
-                      )}
-                    </span>
+                    </span>{" "}
+                    {language ? (
+                      <StructuredValue value={text} language={language} inline={inlineJson} />
+                    ) : (
+                      text
+                    )}
                   </div>
                 );
               })}
@@ -396,51 +394,33 @@ function TodoListInspector({
   return (
     <div className="overflow-hidden rounded-lg border border-border/65 bg-code/55">
       {totalCount > 0 ? (
-        <div className="h-1 w-full overflow-hidden bg-muted/65">
+        <div aria-hidden className="h-1 w-full overflow-hidden bg-muted/65">
           <div
-            className={cn(
-              "h-full rounded-full transition-[width,background-color] duration-300 ease-out",
-              allDone ? "bg-success" : "bg-primary",
-            )}
+            className={cn("h-full rounded-full", allDone ? "bg-success" : "bg-primary")}
             style={{ width: `${progressPct}%` }}
           />
         </div>
       ) : null}
       <ul className="divide-y divide-border/35 py-1">
-        {steps.map((step, index) => {
+        {steps.map((step) => {
           const isCompleted = step.status === "completed";
           const isRunning = step.status === "running";
           return (
             <li
               key={step.id}
               className={cn(
-                "tool-step-in flex min-w-0 items-start gap-2.5 px-3 py-1.5 text-xs leading-relaxed transition-colors duration-150",
+                "flex min-w-0 items-start gap-2.5 px-3 py-1.5 text-xs leading-relaxed",
                 isRunning && "bg-primary/[0.06]",
               )}
-              style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
             >
-              <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center">
+              <span aria-hidden className="mt-0.5 flex size-4 shrink-0 items-center justify-center">
                 {isCompleted ? (
-                  <span className="tool-check-pop flex size-4 items-center justify-center rounded-full bg-success/15 text-success ring-1 ring-success/35">
-                    <svg aria-hidden viewBox="0 0 12 12" fill="none" className="size-2.5">
-                      <path
-                        d="M2.5 6.2 4.9 8.6 9.5 3.6"
-                        stroke="currentColor"
-                        strokeWidth="1.75"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="tool-check-draw"
-                      />
-                    </svg>
+                  <span className="flex size-4 items-center justify-center rounded-full bg-success/15 text-success ring-1 ring-success/35">
+                    <CheckIcon className="size-2.5" strokeWidth={3} />
                   </span>
                 ) : isRunning ? (
-                  <span
-                    ref={observeVisibleAnimation}
-                    className="relative flex size-4 items-center justify-center"
-                  >
-                    <span className="tool-live-ping absolute inset-0 rounded-full bg-primary/45" />
-                    <span className="tool-live-dot-glow relative size-2 rounded-full bg-primary" />
-                  </span>
+                  // Each update keeps its own list, so an old one never learns that its step ended.
+                  <span className="size-2 rounded-full bg-primary ring-4 ring-primary/20" />
                 ) : (
                   <span className="size-3.5 rounded-full border border-muted-foreground/45 bg-muted/20" />
                 )}
@@ -449,16 +429,17 @@ function TodoListInspector({
                 className={cn(
                   "min-w-0 flex-1 wrap-anywhere",
                   isCompleted
-                    ? "text-muted-foreground/75 line-through decoration-muted-foreground/35"
+                    ? "text-muted-foreground line-through decoration-muted-foreground/35"
                     : isRunning
                       ? "font-medium text-foreground"
                       : "text-muted-foreground",
                 )}
               >
+                <span className="sr-only">{m(TASK_STEP_STATUS_LABEL[step.status])}: </span>
                 {step.text}
               </span>
               {step.durationMs !== undefined ? (
-                <span className="shrink-0 rounded bg-muted/60 px-1.5 py-0.5 font-mono text-3xs text-muted-foreground/80 tabular-nums">
+                <span className="shrink-0 rounded bg-muted/60 px-1.5 py-0.5 font-mono text-3xs text-muted-foreground tabular-nums">
                   {formatDuration(step.durationMs, m)}
                 </span>
               ) : null}
