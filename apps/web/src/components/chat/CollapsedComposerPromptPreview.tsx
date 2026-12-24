@@ -1,6 +1,6 @@
 import "../../composer-markdown-math";
 import { isProviderSkillUserInvocable } from "@t3tools/client-runtime/providerSkills";
-import type { ServerProviderSkill } from "@t3tools/contracts";
+import type { EnvironmentId, ServerProviderSkill } from "@t3tools/contracts";
 import { assistantCitationLabel } from "@t3tools/shared/assistantCitations";
 import { formatProviderSkillDisplayName } from "@t3tools/shared/inlineSkills";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
@@ -11,7 +11,6 @@ import {
   ImageIcon,
   MessageCircleIcon,
   MessagesSquareIcon,
-  MonitorIcon,
   MousePointerClickIcon,
   QuoteIcon,
   TerminalIcon,
@@ -20,12 +19,14 @@ import type { ReactElement, ReactNode } from "react";
 
 import { splitPromptIntoComposerSegments } from "@t3tools/client-runtime/composer-editor/mentions";
 import { composerFileNeedsReattach } from "~/composerDraftStore";
+import { useEnvironmentMachine } from "~/state/environments";
 import type {
   ComposerDraftContextRecord,
   ComposerDraftContextRecords,
 } from "../composerContextPresentation";
 import { ContextChip, ContextChipLabel } from "../ContextChip";
 import { ContextChipShell } from "../contextChipParts";
+import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { PierreEntryIcon } from "./PierreEntryIcon";
 import { SavedSecretChip } from "./SavedSecretChip";
 import { SkillChipIcon } from "./SkillInlineText";
@@ -34,7 +35,7 @@ type Theme = "light" | "dark";
 
 // Upload progress and PR state stay with the editor, so the row shows each reference by kind.
 const CONTEXT_REFERENCE_ICONS: Record<
-  ComposerDraftContextRecord["kind"],
+  Exclude<ComposerDraftContextRecord["kind"], "environment">,
   (label: string, theme: Theme) => ReactElement
 > = {
   image: () => <ImageIcon />,
@@ -43,8 +44,11 @@ const CONTEXT_REFERENCE_ICONS: Record<
   "preview-annotation": () => <MousePointerClickIcon />,
   "review-comment": () => <MessageCircleIcon />,
   thread: () => <MessagesSquareIcon />,
-  environment: () => <MonitorIcon />,
 };
+
+function MentionedMachineIcon(props: { environmentId: EnvironmentId }) {
+  return <EnvironmentMachineIcon kind={useEnvironmentMachine(props.environmentId)} />;
+}
 
 // Mirrors the editor's chip: only a draft record of the same kind resolves a reference.
 function resolvedContextRecord(
@@ -111,7 +115,13 @@ function renderSegments(
           <ContextChipShell
             key={key}
             kind={entry.kind}
-            icon={CONTEXT_REFERENCE_ICONS[entry.kind](segment.label, props.theme)}
+            icon={
+              entry.kind === "environment" ? (
+                <MentionedMachineIcon environmentId={entry.record.environmentId} />
+              ) : (
+                CONTEXT_REFERENCE_ICONS[entry.kind](segment.label, props.theme)
+              )
+            }
             label={
               entry.kind === "file" && voiceMessageDuration(entry.record) !== null
                 ? m(msg("Voice"))

@@ -3,15 +3,15 @@ import * as Dialog from "../../components/ui/Dialog";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { type EnvironmentMachineKind, resolveEnvironmentMachineKind } from "@t3tools/contracts";
+import { type EnvironmentIconKind, resolveEnvironmentMachineKind } from "@t3tools/contracts";
 import { AsyncResult } from "effect/reactivity";
 import { useMemo } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";
-import { ENVIRONMENT_MACHINE_SYMBOLS } from "../../components/EnvironmentMachineSymbol";
+import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSymbol";
 import {
   clearClientCacheAtom,
   clientCacheSummaryAtom,
@@ -172,7 +172,7 @@ export function SettingsClientStorageRouteScreen() {
 function CacheEnvironmentRow(props: {
   readonly environment: EnvironmentClientCacheSummary;
   readonly environmentLabel: string;
-  readonly machine: EnvironmentMachineKind;
+  readonly machine: EnvironmentIconKind;
   readonly disabled: boolean;
   readonly first: boolean;
   readonly onClear: () => void;
@@ -181,7 +181,13 @@ function CacheEnvironmentRow(props: {
   return (
     <View className={props.first ? undefined : "border-t border-border"}>
       <SettingsActionRow
-        icon={ENVIRONMENT_MACHINE_SYMBOLS[props.machine]}
+        leading={
+          <EnvironmentMachineSymbol
+            kind={props.machine}
+            size={Platform.OS === "android" ? 24 : 22}
+            tintColorClassName="accent-danger-foreground"
+          />
+        }
         label={props.environmentLabel}
         description={gt`Clear ${{ size: formatBytes(props.environment.payloadBytes) }} of cached data`}
         tone="danger"

@@ -8,7 +8,7 @@ import { LegendList } from "@legendapp/list/react-native";
 import {
   AuthOrchestrationOperateScope,
   type EnvironmentId,
-  type EnvironmentMachineKind,
+  type EnvironmentIconKind,
   resolveEnvironmentMachineKind,
 } from "@t3tools/contracts";
 import { useNavigation } from "@react-navigation/native";
@@ -126,7 +126,7 @@ type ArchivedThreadListItem =
       readonly kind: "project";
       readonly key: string;
       readonly environmentLabel: string | null;
-      readonly environmentMachine: EnvironmentMachineKind;
+      readonly environmentMachine: EnvironmentIconKind;
       readonly isFirstGroup: boolean;
       readonly project: EnvironmentProject;
     }
@@ -141,7 +141,7 @@ type ArchivedThreadListItem =
 
 function ProjectGroupLabel(props: {
   readonly environmentLabel: string | null;
-  readonly environmentMachine: EnvironmentMachineKind;
+  readonly environmentMachine: EnvironmentIconKind;
   readonly project: EnvironmentProject;
 }) {
   return (

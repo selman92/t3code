@@ -7,7 +7,7 @@ import {
   ProviderInstanceId,
   RunId,
   ThreadId,
-  type EnvironmentMachineKind,
+  type EnvironmentIconKind,
 } from "@t3tools/contracts";
 import { compileResolvedKeybindingsConfig } from "@t3tools/shared/keybindings";
 import {
@@ -190,7 +190,7 @@ function createTestRegistry() {
       ]),
       seed(
         environmentSummaries.machineByIdAtom,
-        new Map<EnvironmentId, EnvironmentMachineKind>([[ENVIRONMENT_ID, "server"]]),
+        new Map<EnvironmentId, EnvironmentIconKind>([[ENVIRONMENT_ID, "server"]]),
       ),
     ],
   });

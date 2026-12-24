@@ -39,7 +39,7 @@ import {
 } from "@t3tools/client-runtime/state/models";
 import {
   type EnvironmentId,
-  type EnvironmentMachineKind,
+  type EnvironmentIconKind,
   type ThreadGroup,
   type ThreadIssueLink,
 } from "@t3tools/contracts";
@@ -1213,7 +1213,7 @@ export const ThreadListPendingRow = memo(function ThreadListPendingRow(props: {
   /** Projects whose icons the row tries, in order, when its own checkout has none. */
   readonly projectIconFallbacks: ReadonlyArray<EnvironmentProject> | undefined;
   readonly environmentLabel: string | null;
-  readonly environmentMachine?: EnvironmentMachineKind;
+  readonly environmentMachine?: EnvironmentIconKind;
   readonly pane?: "screen" | "sidebar";
   readonly showPendingDivider: boolean;
   /** The thread jump shortcut, while its modifier is held. */
@@ -1462,7 +1462,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   readonly providers: ReadonlyArray<ThreadListProvider> | undefined;
   readonly providerInstance: ThreadRowProviderInstance | null;
   readonly environmentLabel: string | null;
-  readonly environmentMachine?: EnvironmentMachineKind;
+  readonly environmentMachine?: EnvironmentIconKind;
   readonly rowLayout: SidebarRowLayout;
   readonly threadSwipes?: ThreadSwipePreferences;
   readonly pane?: "screen" | "sidebar";
@@ -2930,7 +2930,7 @@ export interface ThreadRowItemContent {
   /** Makes the pull request badge a button; the settings preview leaves it inert. */
   readonly pullRequestAction?: { readonly label: string; readonly onPress: () => void } | null;
   readonly environmentLabel: string | null;
-  readonly environmentMachine?: EnvironmentMachineKind | undefined;
+  readonly environmentMachine?: EnvironmentIconKind | undefined;
   readonly agents: {
     readonly instance: ThreadRowProviderInstance;
     readonly iconUrl: string | null | undefined;

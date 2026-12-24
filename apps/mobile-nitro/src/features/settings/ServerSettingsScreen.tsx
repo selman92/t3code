@@ -24,6 +24,7 @@ import {
   type ServerSettingsPatch,
   type ThreadEnvMode,
   type WorktreeSubmodules,
+  resolveEnvironmentMachineKind,
 } from "@t3tools/contracts";
 import { msg, part, plural, type Msg } from "gt-i18n";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -40,6 +41,7 @@ import {
   useEnvironmentScope,
 } from "../../state/server.ts";
 import { Button } from "../../ui/Button.tsx";
+import { EnvironmentIcon } from "../../ui/EnvironmentIcon.tsx";
 import { GroupedRow, GroupedSection } from "../../ui/Grouped.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { NavigationBar } from "../../ui/NavigationBar.tsx";
@@ -983,6 +985,7 @@ function MaintenanceSections(props: {
   ) => ReactNode;
   readonly onOpenEnvironment: (environmentId: SettingsTarget["environmentId"]) => void;
 }) {
+  const theme = useTheme();
   const m = useMessages();
   const feedback = props.projectSelected
     ? []
@@ -996,7 +999,13 @@ function MaintenanceSections(props: {
           {props.targets.map((target) => (
             <GroupedRow
               key={target.environmentId}
-              icon="server.rack"
+              icon={
+                <EnvironmentIcon
+                  kind={resolveEnvironmentMachineKind(target.serverConfig)}
+                  size={22}
+                  color={theme.icon}
+                />
+              }
               title={target.label}
               detail={m(msg("Server and provider updates"))}
               chevron

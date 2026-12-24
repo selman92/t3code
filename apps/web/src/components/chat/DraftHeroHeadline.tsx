@@ -5,7 +5,7 @@ import { useComposerDraftStore } from "~/composerDraftStore";
 import {
   resolveEnvironmentMachineKind,
   type EnvironmentId,
-  type EnvironmentMachineKind,
+  type EnvironmentIconKind,
   type ResolvedKeybindingsConfig,
   type ScopedProjectRef,
 } from "@t3tools/contracts";
@@ -305,7 +305,7 @@ function DraftHeroProjectPicker({
   readonly isScratchDraft: boolean;
   readonly showProjectEnvironments: boolean;
   readonly primaryEnvironmentId: EnvironmentId | null;
-  readonly environmentMachineById: ReadonlyMap<EnvironmentId, EnvironmentMachineKind>;
+  readonly environmentMachineById: ReadonlyMap<EnvironmentId, EnvironmentIconKind>;
   readonly keybindings: ResolvedKeybindingsConfig;
   readonly scratchWorkspaceRootFor: (environmentId: EnvironmentId) => string | null;
   readonly onSelectProject: (project: EnvironmentProject) => void;

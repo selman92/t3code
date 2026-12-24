@@ -1,5 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
-import { saveMobilePreferences, usageLimitsShowUsedAtom } from "../../state/preferences";
+import {
+  osIconsEnabledAtom,
+  saveMobilePreferences,
+  usageLimitsShowUsedAtom,
+} from "../../state/preferences";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
 import { useGT } from "gt-react-native";
@@ -21,6 +25,7 @@ export function SettingsAppearanceRouteScreen() {
   const gt = useGT();
   const insets = useSafeAreaInsets();
   const showUsed = useAtomValue(usageLimitsShowUsedAtom);
+  const osIconsEnabled = useAtomValue(osIconsEnabledAtom);
   const savePreferences = useAtomCommand(saveMobilePreferences);
 
   return (
@@ -47,6 +52,12 @@ export function SettingsAppearanceRouteScreen() {
             disabled={showUsed === null}
             value={showUsed === true}
             onValueChange={(value) => void savePreferences({ usageLimitsShowUsed: value })}
+          />
+          <SettingsSwitchRow
+            label={gt`OS icons`}
+            subtitle={gt`Show the Windows, Apple, or Linux logo for each environment. An icon you pick yourself still shows instead.`}
+            value={osIconsEnabled}
+            onValueChange={(value) => void savePreferences({ osIconsEnabled: value })}
           />
           <SettingsRow icon="text.alignleft" label={gt`Thread rows`} target="SettingsThreadRows" />
         </SettingsSection>

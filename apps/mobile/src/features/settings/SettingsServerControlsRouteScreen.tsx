@@ -1,7 +1,11 @@
 import { msg, T, useGT, useMessages, Var, type Msg } from "gt-react-native";
 import { useNavigation } from "@react-navigation/native";
 import { SettingsRow } from "./components/SettingsRow";
-import { AuthSettingsWriteScope, codexMcpToolApprovalKey } from "@t3tools/contracts";
+import {
+  AuthSettingsWriteScope,
+  codexMcpToolApprovalKey,
+  resolveEnvironmentMachineKind,
+} from "@t3tools/contracts";
 import { readEnvironmentScope, useEnvironmentsWithScope } from "../../state/session";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { AppText as Text } from "../../components/ui/AppText";
@@ -20,7 +24,7 @@ import {
 import { useAtomCommand } from "../../state/use-atom-command";
 import { serverEnvironment } from "../../state/server";
 import { useRef, useState } from "react";
-import { Pressable, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
@@ -33,6 +37,7 @@ import { BranchNamingSettings } from "./components/BranchNamingSettings";
 import { DatabaseStorageNotice } from "./components/DatabaseStorageNotice";
 import { ListChoiceRow as SettingsChoiceRow } from "../../components/ui/ListChoiceRow";
 import { SymbolView } from "../../components/ui/AppSymbol";
+import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSymbol";
 import { SettingsSection } from "./components/SettingsSection";
 import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
 import { IssueTrackerSection } from "./components/IssueTrackerSection";
@@ -655,7 +660,13 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                     {selectedTargets.map((target) => (
                       <SettingsRow
                         key={target.environmentId}
-                        icon="server.rack"
+                        leading={
+                          <EnvironmentMachineSymbol
+                            kind={resolveEnvironmentMachineKind(target.serverConfig)}
+                            size={Platform.OS === "android" ? 24 : 22}
+                            tintColorClassName="accent-icon"
+                          />
+                        }
                         label={target.label}
                         value={gt`Server and provider updates`}
                         onPress={() =>

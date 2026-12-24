@@ -6,7 +6,7 @@ import {
 } from "@t3tools/client-runtime/providerSkills";
 import {
   type EnvironmentId,
-  type EnvironmentMachineKind,
+  type EnvironmentIconKind,
   type ProjectEntry,
   type ProviderDriverKind,
   type ProviderInstanceId,
@@ -98,7 +98,7 @@ export type ComposerCommandItem =
       id: string;
       type: "environment";
       environmentId: EnvironmentId;
-      machine: EnvironmentMachineKind;
+      machine: EnvironmentIconKind;
       label: string;
       description: string;
     }

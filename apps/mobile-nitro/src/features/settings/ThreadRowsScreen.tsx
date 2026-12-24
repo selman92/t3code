@@ -443,7 +443,7 @@ export function ThreadRowsScreen() {
                           ? remoteLabel
                           : localLabel
                         : null,
-                      machine: showsEnvironments && sample.remote ? "laptop" : localMachine,
+                      machine: showsEnvironments && sample.remote ? "darwin/laptop" : localMachine,
                       providers: previewProviders,
                       providerInstance: resolveThreadProviderInstance(
                         previewProviders,

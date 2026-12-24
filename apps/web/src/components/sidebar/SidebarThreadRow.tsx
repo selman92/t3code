@@ -37,7 +37,7 @@ import {
   AuthOrchestrationOperateScope,
   type ContextMenuSource,
   type EnvironmentId,
-  type EnvironmentMachineKind,
+  type EnvironmentIconKind,
   type ProjectIconColor,
   type ScopedThreadRef,
 } from "@t3tools/contracts";
@@ -421,7 +421,7 @@ function SidebarThreadTooltip({
   projectIconFallbacks: ReadonlyArray<ProjectFaviconProject>;
   projectDisplayName: string | null;
   environmentLabel: string | null;
-  environmentMachine: EnvironmentMachineKind;
+  environmentMachine: EnvironmentIconKind;
   providerEntry: SidebarProviderEntry | null;
   providerEntryByInstanceId: ReadonlyMap<string, SidebarProviderEntry>;
   showInstanceBadge: boolean;
@@ -997,7 +997,7 @@ type SidebarThreadRowProps = {
   readOpensPullRequestsInRightPanel: () => boolean;
   jumpLabel: string | null;
   environmentLabel: string | null;
-  environmentMachine: EnvironmentMachineKind;
+  environmentMachine: EnvironmentIconKind;
   project: EnvironmentProject | null;
   /** Projects whose icons the row tries, in order, when its own checkout has none. */
   projectIconFallbacks?: ReadonlyArray<EnvironmentProject> | undefined;
@@ -2432,7 +2432,7 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
   projectIconFallbacks?: ReadonlyArray<EnvironmentProject> | undefined;
   projectDisplayName: string | null;
   environmentLabel: string | null;
-  environmentMachine: EnvironmentMachineKind;
+  environmentMachine: EnvironmentIconKind;
   providerEntryByInstanceId: ReadonlyMap<string, SidebarProviderEntry>;
   isHighlighted: boolean;
   isKeyboardHighlighted?: boolean;

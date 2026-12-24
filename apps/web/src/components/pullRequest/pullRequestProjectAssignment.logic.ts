@@ -2,14 +2,14 @@ import {
   pullRequestRepositoryKey,
   type AssignableProject,
 } from "@t3tools/client-runtime/pull-request-list-merge";
-import type { EnvironmentId, EnvironmentMachineKind, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, EnvironmentIconKind, ProjectId } from "@t3tools/contracts";
 
 export interface PickableEnvironment {
   readonly environmentId: EnvironmentId;
   readonly projectId: ProjectId;
   readonly workspaceRoot: string;
   readonly label: string;
-  readonly machine?: EnvironmentMachineKind;
+  readonly machine?: EnvironmentIconKind;
 }
 
 export function resolvePickableEnvironments(
@@ -18,7 +18,7 @@ export function resolvePickableEnvironments(
   environments: ReadonlyArray<{
     readonly environmentId: EnvironmentId;
     readonly label: string;
-    readonly machine?: EnvironmentMachineKind;
+    readonly machine?: EnvironmentIconKind;
   }>,
 ): ReadonlyArray<PickableEnvironment> {
   const own = projects.find(

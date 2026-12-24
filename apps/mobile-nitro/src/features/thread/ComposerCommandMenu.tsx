@@ -30,7 +30,7 @@ import {
   AuthFilesystemReadScope,
   type ComposerContextRecord,
   type EnvironmentId,
-  type EnvironmentMachineKind,
+  type EnvironmentIconKind,
   type ProjectId,
   type ProjectSearchEntriesResult,
   type PullRequestContextMetadata,
@@ -77,7 +77,6 @@ import { openModelPicker, useThreadPicks } from "../modelPicker/ModelPicker.tsx"
 import type { ModelOption } from "../modelPicker/modelOptions.ts";
 import { ProviderIcon } from "../modelPicker/ProviderIcon.tsx";
 import { pullRequestStatus, toneColor } from "../pull-requests/pullRequestPresentation.ts";
-import { MACHINE_SYMBOLS } from "../settings/EnvironmentRows.tsx";
 import { type MessageResolver, useMessages } from "../../i18n/messages.ts";
 import { openAppLink } from "../../navigation/rootNavigation.ts";
 import { randomUUID } from "../../platform/native.ts";
@@ -100,6 +99,7 @@ import {
   environmentThreadDetails,
   environmentThreadShells,
 } from "../../state/threads.ts";
+import { EnvironmentIcon } from "../../ui/EnvironmentIcon.tsx";
 import { fileIconName, Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { type Theme, useTheme } from "../../ui/theme.ts";
@@ -167,7 +167,7 @@ type CommandItem =
       readonly id: string;
       readonly type: "environment";
       readonly environmentId: EnvironmentId;
-      readonly machine: EnvironmentMachineKind;
+      readonly machine: EnvironmentIconKind;
       readonly label: string;
       readonly description: string;
     }
@@ -626,7 +626,7 @@ function ItemIcon(props: { readonly item: CommandItem; readonly theme: Theme }) 
   }
   if (item.type === "thread") return <Icon name="text.bubble" size={14} color={theme.iconSubtle} />;
   if (item.type === "environment") {
-    return <Icon name={MACHINE_SYMBOLS[item.machine]} size={14} color={theme.iconSubtle} />;
+    return <EnvironmentIcon kind={item.machine} size={14} color={theme.iconSubtle} />;
   }
   const name =
     item.type === "path"

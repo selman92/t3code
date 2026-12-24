@@ -8,7 +8,7 @@ import {
   type SidebarRowLayout,
   type SidebarRowToken,
 } from "@t3tools/client-runtime/thread-row-layout";
-import type { EnvironmentId, EnvironmentMachineKind } from "@t3tools/contracts";
+import type { EnvironmentIconKind, EnvironmentId } from "@t3tools/contracts";
 import {
   findSearchTokenRanges,
   splitSearchText,
@@ -18,6 +18,7 @@ import type { ReactNode } from "react";
 import { Platform } from "nitro-ui-core";
 import { Text, View } from "nitro-ui-renderer";
 
+import { EnvironmentIcon } from "../../ui/EnvironmentIcon.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { ProjectFavicon, type ProjectFaviconSource } from "../../ui/ProjectFavicon.tsx";
@@ -27,16 +28,6 @@ import { ProviderIcon, ProviderInstanceIcon } from "../modelPicker/ProviderIcon.
 const TITLE_LINE_HEIGHT = 23;
 const METADATA_LINE_HEIGHT = 17;
 const PROJECT_ICON_SIZE = 20;
-
-const MACHINE_SYMBOLS: Record<EnvironmentMachineKind, string> = {
-  server: "server.rack",
-  cloud: "cloud",
-  linux: "terminal",
-  desktop: "desktopcomputer",
-  laptop: "laptopcomputer",
-  "mac-mini": "macmini",
-  "mac-studio": "macstudio",
-};
 
 // One object per shape, so a re-rendered row hands the native view the layout it already has.
 const lineLayouts = new Map<number, ReturnType<typeof makeLineLayout>>();
@@ -214,7 +205,7 @@ export interface ThreadRowItemContent {
   readonly issueAction?: (() => void) | undefined;
   readonly pr: ThreadRowPrDisplay | null;
   readonly environmentLabel: string | null;
-  readonly environmentMachine: EnvironmentMachineKind | undefined;
+  readonly environmentMachine: EnvironmentIconKind | undefined;
   readonly agents: {
     readonly instance: ThreadRowProviderInstance;
     readonly historyDrivers: ReadonlyArray<string>;
@@ -329,15 +320,19 @@ export function renderThreadRowToken(
       );
     case "environment": {
       if (content.environmentLabel === null) return null;
-      const iconName = content.environmentMachine
-        ? MACHINE_SYMBOLS[content.environmentMachine]
-        : "desktopcomputer";
-      if (token.form === "compact") {
-        return <Icon name={iconName} size={13} color={tertiary} opacity={opacity} />;
-      }
+      const icon = (
+        <EnvironmentIcon
+          kind={content.environmentMachine ?? "desktop"}
+          size={13}
+          color={tertiary}
+          foreground={foreground}
+          opacity={opacity}
+        />
+      );
+      if (token.form === "compact") return icon;
       return (
         <View layout={INLINE_ROW_LAYOUT}>
-          <Icon name={iconName} size={13} color={tertiary} opacity={opacity} />
+          {icon}
           <Text
             fontSize={13}
             lineHeight={METADATA_LINE_HEIGHT}

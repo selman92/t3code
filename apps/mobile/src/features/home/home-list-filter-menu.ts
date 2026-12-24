@@ -1,5 +1,10 @@
+import { splitEnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
 import { orderPinnedEnvironmentsFirst } from "@t3tools/client-runtime/state/presentation";
-import type { EnvironmentId, EnvironmentMachineKind } from "@t3tools/contracts";
+import type {
+  EnvironmentIconKind,
+  EnvironmentId,
+  EnvironmentMachineKind,
+} from "@t3tools/contracts";
 import * as Arr from "effect/Array";
 import * as Order from "effect/Order";
 
@@ -18,7 +23,7 @@ export interface HomeListFilterMenuEnvironment {
 
 export function homeListFilterEnvironments(
   environments: ReadonlyArray<WorkspaceEnvironment>,
-  machineByEnvironmentId: ReadonlyMap<EnvironmentId, EnvironmentMachineKind>,
+  machineByEnvironmentId: ReadonlyMap<EnvironmentId, EnvironmentIconKind>,
 ) {
   return orderPinnedEnvironmentsFirst(
     Arr.sort(
@@ -28,7 +33,9 @@ export function homeListFilterEnvironments(
           environmentId: environment.environmentId,
           label: environment.environmentLabel,
           icon: ENVIRONMENT_MACHINE_SYMBOLS[
-            machineByEnvironmentId.get(environment.environmentId) ?? "server"
+            splitEnvironmentIconKind(
+              machineByEnvironmentId.get(environment.environmentId) ?? "server",
+            ).machine
           ],
           connectionState: environment.connectionState,
           isPinned: environment.isPinned,

@@ -14,7 +14,12 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import {
+  type EnvironmentIconKind,
+  type EnvironmentId,
+  type ProjectId,
+  resolveEnvironmentMachineKind,
+} from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
 import { msg } from "gt-i18n";
 import type { StackNavigationProp } from "nitro-ui-navigation";
@@ -41,6 +46,7 @@ export interface AddProjectEnvironment {
   readonly label: string;
   /** `navigator.platform`-style, as the shared path helpers take it. */
   readonly platform: string;
+  readonly machine: EnvironmentIconKind;
   readonly baseDirectory: string | null;
   readonly newProjectsRoot: string | null;
   readonly connectionState: EnvironmentConnectionPhase;
@@ -74,6 +80,7 @@ export const addProjectEnvironmentsAtom = Atom.make((get) => {
           environmentId: environment.environmentId,
           label: environment.environmentLabel,
           platform: platformFromOs(config?.environment.platform.os),
+          machine: resolveEnvironmentMachineKind(config),
           baseDirectory: config?.settings.addProjectBaseDirectory ?? null,
           newProjectsRoot: config?.newProjectsRoot ?? null,
           connectionState: environment.connectionState,

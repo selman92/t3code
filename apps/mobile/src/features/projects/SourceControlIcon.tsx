@@ -11,6 +11,7 @@ export function SourceControlIcon(props: {
   readonly size?: number;
   readonly color?: string;
   readonly colorClassName?: string;
+  readonly accessibilityLabel?: string;
 }) {
   // Gradient ids must not collide when one screen shows the same mark more than once.
   const idPrefix = useId().replace(/[^\w-]/gu, "");
@@ -26,6 +27,7 @@ export function SourceControlIcon(props: {
 
   return (
     <ThemedSvg
+      accessibilityLabel={props.accessibilityLabel}
       width={size}
       height={size}
       viewBox={icon.viewBox}

@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId } from "@t3tools/contracts";
+import { type EnvironmentId, resolveEnvironmentMachineKind } from "@t3tools/contracts";
 import { formatBytes } from "@t3tools/shared/formatBytes";
 import { msg } from "gt-i18n";
 import { useEffect, useState } from "react";
@@ -20,6 +20,7 @@ import { appAtomRegistry } from "../../state/registry.ts";
 import { ActivityIndicator } from "../../ui/ActivityIndicator.tsx";
 import { Button } from "../../ui/Button.tsx";
 import { useAppearanceTypography } from "../../ui/fonts.ts";
+import { EnvironmentIcon } from "../../ui/EnvironmentIcon.tsx";
 import { GroupedRow, GroupedSection } from "../../ui/Grouped.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { NavigationBar } from "../../ui/NavigationBar.tsx";
@@ -36,6 +37,7 @@ import { filterNitroLicenses, findNitroLicense, NITRO_LICENSES } from "./license
 export function AboutScreen() {
   const navigation = useNavigation<StackNavigationProp<SettingsRoutes>>();
   const presentations = useAtomValue(environmentPresentations.presentationsAtom);
+  const theme = useTheme();
   const m = useMessages();
   const isAndroid = Platform.OS === "android";
   return (
@@ -99,7 +101,13 @@ export function AboutScreen() {
           {[...presentations.entries()].map(([environmentId, presentation]) => (
             <GroupedRow
               key={environmentId}
-              icon="server.rack"
+              icon={
+                <EnvironmentIcon
+                  kind={resolveEnvironmentMachineKind(presentation.serverConfig)}
+                  size={22}
+                  color={theme.icon}
+                />
+              }
               title={presentation.entry.target.label}
               detail={
                 presentation.serverConfig === null

@@ -152,7 +152,7 @@ export function useEnvironmentConnectedWithConfig(environmentId: EnvironmentId |
   );
 }
 
-/** The machine kind the environment reports, for its icon. Unrelated config updates do not re-render. */
+/** The system and machine kind the environment reports, for its icon. Unrelated config updates do not re-render. */
 export function useEnvironmentMachineKind(environmentId: EnvironmentId | null) {
   return useAtomValue(
     environmentId === null

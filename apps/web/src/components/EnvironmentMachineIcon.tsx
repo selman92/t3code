@@ -1,8 +1,13 @@
-import type { EnvironmentMachineKind } from "@t3tools/contracts";
+import { osLogos, splitEnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
+import type { EnvironmentIconKind, EnvironmentMachineKind } from "@t3tools/contracts";
 import { msg, type Msg } from "gt-react";
 import { CloudIcon, LaptopIcon, MonitorIcon, ServerIcon, type LucideProps } from "lucide-react";
 import type { FunctionComponent, SVGProps } from "react";
+
+import { useClientSettings } from "~/hooks/useSettings";
+import { cn } from "~/lib/utils";
 import { LinuxIcon } from "./Icons";
+import { SourceControlIconArtwork } from "./SourceControlIconArtwork";
 
 function LucideLike(props: SVGProps<SVGSVGElement>) {
   return (
@@ -59,16 +64,43 @@ export const ENVIRONMENT_MACHINE_KIND_LABELS: Record<EnvironmentMachineKind, str
   "mac-studio": msg("Workstation"),
 };
 
-export function environmentMachineIcon(
-  kind: EnvironmentMachineKind,
-): FunctionComponent<LucideProps> {
-  return ICON_BY_KIND[kind];
+const iconComponents = new Map<EnvironmentIconKind, FunctionComponent<LucideProps>>();
+
+/** For menus that take an icon component. A kind keeps its component, so its icon stays mounted. */
+export function environmentMachineIcon(kind: EnvironmentIconKind): FunctionComponent<LucideProps> {
+  let Icon = iconComponents.get(kind);
+  if (!Icon) {
+    Icon = (props) => <EnvironmentMachineIcon {...props} kind={kind} />;
+    iconComponents.set(kind, Icon);
+  }
+  return Icon;
 }
 
 export function EnvironmentMachineIcon({
   kind,
+  className,
   ...props
-}: LucideProps & { readonly kind: EnvironmentMachineKind }) {
-  const Icon = ICON_BY_KIND[kind];
-  return <Icon {...props} />;
+}: LucideProps & { readonly kind: EnvironmentIconKind }) {
+  const osIconsEnabled = useClientSettings((settings) => settings.osIconsEnabled);
+  const { os, machine } = splitEnvironmentIconKind(kind);
+  if (os === null || !osIconsEnabled) {
+    const Icon = ICON_BY_KIND[machine];
+    return <Icon className={className} {...props} />;
+  }
+  return (
+    <SourceControlIconArtwork
+      {...props}
+      icon={osLogos[os]}
+      // Settled rows mute every element inside them, so the color goes on the paths, as important.
+      // A theme can pair a light page with a dark sidebar or bubble, so those need their own color.
+      className={cn(
+        // Menus dim icons that set no opacity.
+        "opacity-100",
+        className,
+        "stroke-transparent",
+        "not-forced-colors:*:text-(--context-chip-message-ink,var(--color-foreground))!",
+        "not-forced-colors:[[data-app-sidebar]_&>*]:text-sidebar-foreground!",
+      )}
+    />
+  );
 }

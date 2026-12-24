@@ -52,11 +52,7 @@ import {
   MOBILE_DEFAULT_STORED_LAYOUT,
   type SidebarRowLayout,
 } from "@t3tools/client-runtime/thread-row-layout";
-import {
-  type EnvironmentId,
-  type EnvironmentMachineKind,
-  type ThreadGroup,
-} from "@t3tools/contracts";
+import { type EnvironmentIconKind, type EnvironmentId, type ThreadGroup } from "@t3tools/contracts";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import { findSearchTokenRanges, splitSearchText } from "@t3tools/shared/paletteSearch";
 import { msg, type Msg } from "gt-i18n";
@@ -80,6 +76,7 @@ import { serverEnvironment } from "../../state/server.ts";
 import { environmentServerConfigsAtom, useNowAfter } from "../../state/threadList.ts";
 import { environmentThreadShells, warmThread } from "../../state/threads.ts";
 import { type MenuEntry, ContextMenu } from "../../ui/ContextMenu.tsx";
+import { ENVIRONMENT_MACHINE_SYMBOLS, EnvironmentIcon } from "../../ui/EnvironmentIcon.tsx";
 import { Icon, preloadIcons } from "../../ui/Icon.tsx";
 import { MenuOverlay } from "../../ui/MenuButton.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
@@ -372,7 +369,7 @@ export interface ThreadRowContext {
   readonly canOperate: boolean;
   readonly operateDenied: boolean;
   readonly environmentLabel: string | null;
-  readonly machine: EnvironmentMachineKind | undefined;
+  readonly machine: EnvironmentIconKind | undefined;
   readonly providers: ReadonlyArray<ThreadListProvider> | undefined;
   /** The thread's provider instance, with its custom name and accent; null when unknown. */
   readonly providerInstance: ThreadRowProviderInstance | null;
@@ -408,16 +405,6 @@ function threadRowContextsEqual(left: ThreadRowContext, right: ThreadRowContext)
       : left[key] === right[key],
   );
 }
-
-export const ENVIRONMENT_MACHINE_SYMBOLS: Record<EnvironmentMachineKind, string> = {
-  server: "server.rack",
-  cloud: "cloud",
-  linux: "terminal",
-  desktop: "desktopcomputer",
-  laptop: "laptopcomputer",
-  "mac-mini": "macmini",
-  "mac-studio": "macstudio",
-};
 
 const TRIAGE_ACTION_IDS = new Set(["select", "settle", "snooze", "unsettle", "unsnooze"]);
 
@@ -1131,10 +1118,11 @@ function defaultThreadCard(
         ) : context.environmentLabel !== null ? (
           <View layout={ENV_ROW_LAYOUT}>
             {context.machine === undefined ? null : (
-              <Icon
-                name={ENVIRONMENT_MACHINE_SYMBOLS[context.machine]}
+              <EnvironmentIcon
+                kind={context.machine}
                 size={13}
                 color={tone.tertiary}
+                foreground={tone.foreground}
                 opacity={fadeOpacity}
               />
             )}

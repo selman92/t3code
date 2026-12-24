@@ -811,7 +811,7 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
                 }
                 environmentMachine={
                   showsEnvironments && sample.remote
-                    ? "laptop"
+                    ? "darwin/laptop"
                     : (machines.get(environmentId) ?? "server")
                 }
                 project={sample.project}

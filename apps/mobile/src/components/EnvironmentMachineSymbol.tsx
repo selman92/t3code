@@ -1,6 +1,10 @@
-import type { EnvironmentMachineKind } from "@t3tools/contracts";
+import { useAtomValue } from "@effect/atom-react";
+import { osLogos, splitEnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
+import type { EnvironmentIconKind, EnvironmentMachineKind } from "@t3tools/contracts";
 import { msg, useMessages, type Msg } from "gt-react-native";
 
+import { SourceControlIcon } from "../features/projects/SourceControlIcon";
+import { osIconsEnabledAtom } from "../state/preferences";
 import { SymbolView, type AppSymbolName } from "./ui/AppSymbol";
 
 export const ENVIRONMENT_MACHINE_SYMBOLS = {
@@ -24,15 +28,28 @@ const ENVIRONMENT_MACHINE_KIND_LABELS: Record<EnvironmentMachineKind, string | M
 };
 
 export function EnvironmentMachineSymbol(props: {
-  readonly kind: EnvironmentMachineKind;
+  readonly kind: EnvironmentIconKind;
   readonly size: number;
   readonly tintColorClassName: string;
 }) {
   const m = useMessages();
+  const osIconsEnabled = useAtomValue(osIconsEnabledAtom);
+  const { os, machine } = splitEnvironmentIconKind(props.kind);
+  const accessibilityLabel = m(ENVIRONMENT_MACHINE_KIND_LABELS[machine]);
+  if (os !== null && osIconsEnabled) {
+    return (
+      <SourceControlIcon
+        accessibilityLabel={accessibilityLabel}
+        icon={osLogos[os]}
+        size={props.size}
+        colorClassName="accent-icon"
+      />
+    );
+  }
   return (
     <SymbolView
-      accessibilityLabel={m(ENVIRONMENT_MACHINE_KIND_LABELS[props.kind])}
-      name={ENVIRONMENT_MACHINE_SYMBOLS[props.kind]}
+      accessibilityLabel={accessibilityLabel}
+      name={ENVIRONMENT_MACHINE_SYMBOLS[machine]}
       size={props.size}
       tintColorClassName={props.tintColorClassName}
       type="monochrome"

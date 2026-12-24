@@ -49,6 +49,7 @@ import { appAtomRegistry } from "../../state/registry.ts";
 import { useEnvironmentScope } from "../../state/server.ts";
 import { type ComposerSettings, composerSettingsAtom } from "../../state/threads.ts";
 import { Button } from "../../ui/Button.tsx";
+import { EnvironmentIcon } from "../../ui/EnvironmentIcon.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { KeyboardInset } from "../../ui/KeyboardInset.tsx";
 import { NavigationBar } from "../../ui/NavigationBar.tsx";
@@ -56,7 +57,6 @@ import { Pressable } from "../../ui/Pressable.tsx";
 import { useIOSChromePosture } from "../../ui/chromePosture.ts";
 import { useTheme } from "../../ui/theme.ts";
 import { alert, dismissKeyboard } from "../../ui/uikit.ts";
-import { ENVIRONMENT_MACHINE_SYMBOLS } from "../home/ThreadListRow.tsx";
 import { changeRequestTermKind } from "../pull-requests/pullRequestPresentation.ts";
 import { Composer } from "../thread/Composer.tsx";
 import { useNewChatContext } from "./newChatContext.ts";
@@ -374,7 +374,7 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
   const headingLead = headingBreak < 0 ? "" : headingBefore.slice(headingBreak + 1);
   const contextProjectLabel = isScratchDraft ? m(msg("No project")) : (projectLabel ?? "");
   const environmentLabel = target?.label ?? m(msg("Environment"));
-  const machineIcon = ENVIRONMENT_MACHINE_SYMBOLS[resolveEnvironmentMachineKind(context.config)];
+  const machine = resolveEnvironmentMachineKind(context.config);
   const offlineDot =
     target?.connected === false ? (
       <View
@@ -426,7 +426,7 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
         paddingBottom: 8,
       }}
     >
-      <Icon name={machineIcon} size={13} color={theme.iconMuted} />
+      <EnvironmentIcon kind={machine} size={13} color={theme.iconMuted} />
       <Text
         fontSize={14}
         color={theme.muted}
@@ -446,7 +446,7 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
     <View layout={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
       <InlineControl icon="folder" label={contextProjectLabel} onPress={chooseProject} chevron />
       <InlineControl
-        icon={machineIcon}
+        icon={<EnvironmentIcon kind={machine} size={16} color={theme.iconMuted} />}
         label={environmentLabel}
         onPress={chooseEnvironment}
         chevron

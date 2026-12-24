@@ -1,7 +1,7 @@
 import {
   resolveEnvironmentMachineKind,
   type EnvironmentId,
-  type EnvironmentMachineKind,
+  type EnvironmentIconKind,
   type ServerConfig,
   type ServerProvider,
 } from "@t3tools/contracts";
@@ -28,7 +28,7 @@ interface ListEnvironment {
   readonly config: ServerConfig;
   readonly isConnected: boolean;
   readonly providers: ReadonlyArray<ThreadListProvider>;
-  readonly machineKind: EnvironmentMachineKind;
+  readonly machineKind: EnvironmentIconKind;
   readonly threadAutoSettleOptOut: boolean;
   readonly snoozePresets: ServerConfig["settings"]["snoozePresets"];
 }
@@ -124,7 +124,7 @@ function selectEnvironment(
 
 interface ThreadListEnvironments {
   readonly providersByEnvironmentId: Map<EnvironmentId, ReadonlyArray<ThreadListProvider>>;
-  readonly machineByEnvironmentId: Map<EnvironmentId, EnvironmentMachineKind>;
+  readonly machineByEnvironmentId: Map<EnvironmentId, EnvironmentIconKind>;
   readonly settlementEnvironmentIds: Set<EnvironmentId>;
   readonly snoozeEnvironmentIds: Set<EnvironmentId>;
   readonly pinningEnvironmentIds: Set<EnvironmentId>;
@@ -140,7 +140,7 @@ function collectEnvironments(
   previous?: ThreadListEnvironments,
 ): ThreadListEnvironments {
   const nextProvidersByEnvironmentId = new Map<EnvironmentId, ReadonlyArray<ThreadListProvider>>();
-  const nextMachineByEnvironmentId = new Map<EnvironmentId, EnvironmentMachineKind>();
+  const nextMachineByEnvironmentId = new Map<EnvironmentId, EnvironmentIconKind>();
   // Every protocol-2 server supports these thread actions; they only wait for its config.
   const nextLoadedEnvironmentIds = new Set<EnvironmentId>();
   const nextAutoSettleOptOutEnvironmentIds = new Set<EnvironmentId>();

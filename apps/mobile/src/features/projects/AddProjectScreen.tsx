@@ -60,7 +60,7 @@ import {
   AuthFilesystemReadScope,
   CommandId,
   type EnvironmentId,
-  type EnvironmentMachineKind,
+  type EnvironmentIconKind,
   ProjectId,
   type ScopedThreadRef,
   type TurnItemId,
@@ -123,7 +123,7 @@ interface EnvironmentOption {
   readonly environmentId: EnvironmentId;
   readonly label: string;
   readonly platform: string;
-  readonly machine: EnvironmentMachineKind;
+  readonly machine: EnvironmentIconKind;
   readonly baseDirectory: string | null;
   readonly newProjectsRoot: string | null;
   readonly connectionState: EnvironmentConnectionPhase;

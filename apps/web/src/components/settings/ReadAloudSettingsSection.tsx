@@ -27,6 +27,7 @@ import {
   type SpeechSynthesisCatalog,
   type SpeechSynthesisModelInstall,
   type SpeechSynthesisProvider,
+  resolveEnvironmentMachineKind,
   WORD_TIMING_MODEL_ID,
 } from "@t3tools/contracts";
 import { foldSearchText } from "@t3tools/shared/path";
@@ -44,12 +45,12 @@ import {
   CheckIcon,
   DownloadIcon,
   KeyRoundIcon,
-  MonitorIcon,
   StarIcon,
   Trash2Icon,
   UnplugIcon,
   XIcon,
 } from "lucide-react";
+import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -742,7 +743,13 @@ export function ReadAloudSettingsSection() {
                     <SelectValue>
                       <span className="flex min-w-0 items-center gap-2">
                         {settings.provider === "local" ? (
-                          <MonitorIcon aria-hidden className="size-4" />
+                          <EnvironmentMachineIcon
+                            aria-hidden
+                            className="size-4"
+                            kind={resolveEnvironmentMachineKind(
+                              selectedEnvironment?.serverConfig ?? null,
+                            )}
+                          />
                         ) : (
                           <SpeechProviderIcon provider={settings.provider} />
                         )}
@@ -798,7 +805,11 @@ export function ReadAloudSettingsSection() {
                             value={`local:${environment.environmentId}`}
                           >
                             <span className="flex items-center gap-2">
-                              <MonitorIcon aria-hidden className="size-4" />
+                              <EnvironmentMachineIcon
+                                aria-hidden
+                                className="size-4"
+                                kind={resolveEnvironmentMachineKind(environment.serverConfig)}
+                              />
                               {environment.label}
                             </span>
                           </SelectItem>

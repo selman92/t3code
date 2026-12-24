@@ -258,7 +258,7 @@ describe("linkableMachines", () => {
     expect(listed[1]).toEqual({
       environmentId: EnvironmentId.make("environment-mini"),
       label: "Mac mini",
-      machine: "mac-mini",
+      machine: "darwin/mac-mini",
       connected: false,
       connectOnly: true,
       linked: false,

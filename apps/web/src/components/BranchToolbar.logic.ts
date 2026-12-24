@@ -1,6 +1,6 @@
 import {
   type EnvironmentId,
-  type EnvironmentMachineKind,
+  type EnvironmentIconKind,
   type VcsRef,
   type ProjectId,
   type WorktreeSubmodules,
@@ -28,7 +28,7 @@ export interface EnvironmentOption {
   label: string;
   isPrimary: boolean;
   pinned?: boolean;
-  machine: EnvironmentMachineKind;
+  machine: EnvironmentIconKind;
 }
 
 /** "Add to another machine" stays muted until hovered: easy to find, quieter than the machines. */

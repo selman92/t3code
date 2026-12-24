@@ -15,7 +15,7 @@ import { Discovery, relayOfflineReasonMessage } from "@t3tools/client-runtime/re
 import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import {
   type EnvironmentId,
-  type EnvironmentMachineKind,
+  type EnvironmentIconKind,
   resolveEnvironmentMachineKind,
 } from "@t3tools/contracts";
 import * as Option from "effect/Option";
@@ -37,6 +37,7 @@ import {
   updateBearerConnection,
 } from "../../state/environments.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
+import { EnvironmentIcon } from "../../ui/EnvironmentIcon.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { useTheme } from "../../ui/theme.ts";
@@ -49,16 +50,6 @@ import {
   phaseColor,
 } from "./environmentStatus.ts";
 import { openAccount } from "./T3ConnectProfilePage.tsx";
-
-export const MACHINE_SYMBOLS: Record<EnvironmentMachineKind, string> = {
-  server: "server.rack",
-  cloud: "cloud",
-  linux: "terminal",
-  desktop: "desktopcomputer",
-  laptop: "laptopcomputer",
-  "mac-mini": "macmini",
-  "mac-studio": "macstudio",
-};
 
 export function StatusDot(props: {
   readonly phase: EnvironmentConnectionPhase;
@@ -381,7 +372,7 @@ export function ConnectionEnvironmentRow(props: {
         <Pressable onPress={props.onToggle} layout={{ flex: 1, gap: 2 }}>
           <View layout={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             <StatusDot phase={status.dotPhase} />
-            <Icon name={MACHINE_SYMBOLS[machine]} size={14} color={theme.secondary} />
+            <EnvironmentIcon kind={machine} size={14} color={theme.secondary} />
             <Text
               fontSize={16}
               fontWeight="bold"
@@ -534,7 +525,7 @@ export function ConnectionEnvironmentRow(props: {
 
 function CloudRowShell(props: {
   readonly label: string;
-  readonly machine: EnvironmentMachineKind;
+  readonly machine: EnvironmentIconKind;
   readonly phase: EnvironmentConnectionPhase;
   readonly statusText: string;
   readonly failed: boolean;
@@ -570,7 +561,7 @@ function CloudRowShell(props: {
       >
         <View layout={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <StatusDot phase={props.phase} size={7} />
-          <Icon name={MACHINE_SYMBOLS[props.machine]} size={14} color={theme.secondary} />
+          <EnvironmentIcon kind={props.machine} size={14} color={theme.secondary} />
           <Text
             fontSize={16}
             fontWeight="bold"

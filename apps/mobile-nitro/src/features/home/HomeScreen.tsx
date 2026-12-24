@@ -73,8 +73,8 @@ import {
   withoutSidebarRowItem,
 } from "@t3tools/client-runtime/thread-row-layout";
 import {
+  type EnvironmentIconKind,
   type EnvironmentId,
-  type EnvironmentMachineKind,
   type ProjectId,
   THREAD_JUMP_KEYBINDING_COMMANDS,
 } from "@t3tools/contracts";
@@ -194,7 +194,6 @@ import {
   setActiveThreadSearch,
 } from "./threadSearchHistory.ts";
 import {
-  ENVIRONMENT_MACHINE_SYMBOLS,
   ThreadListRow,
   threadRowsEqual,
   type ThreadRowContext,
@@ -224,7 +223,7 @@ type Rows = {
     readonly task: PendingTask;
     readonly showDivider: boolean;
     readonly environmentLabel: string | null;
-    readonly machine: EnvironmentMachineKind | undefined;
+    readonly machine: EnvironmentIconKind | undefined;
     readonly projectIconFallbacks: ReadonlyArray<EnvironmentProject> | undefined;
     readonly sidebarPane: boolean;
     readonly jumpHint: string | undefined;
@@ -752,10 +751,7 @@ function ChatsContent() {
           ...filterEnvironments.map((environment) => ({
             value: environment.environmentId,
             label: environment.environmentLabel,
-            systemImage:
-              ENVIRONMENT_MACHINE_SYMBOLS[
-                machineByEnvironmentId.get(environment.environmentId) ?? "server"
-              ],
+            machine: machineByEnvironmentId.get(environment.environmentId) ?? "server",
           })),
         ],
         environmentFilter,
@@ -771,7 +767,7 @@ function ChatsContent() {
         (value) => saveFilters({ projectKey: value === "all" ? null : value }),
       ),
     ];
-    return { chipGroups, chipsKey: JSON.stringify(chipGroups.map((group) => group.items)) };
+    return { chipGroups, chipsKey: JSON.stringify(chipGroups) };
   }, [
     environmentFilter,
     filterEnvironments,
