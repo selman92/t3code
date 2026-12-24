@@ -32,12 +32,12 @@ import {
   workingDurationShownMs,
 } from "@t3tools/client-runtime/state/models";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
+import type { EnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
 import { secondTick, toServerClock } from "@t3tools/client-runtime/clock";
 import {
   AuthOrchestrationOperateScope,
   type ContextMenuSource,
   type EnvironmentId,
-  type EnvironmentMachineKind,
   type ProjectIconColor,
   type ScopedThreadRef,
 } from "@t3tools/contracts";
@@ -99,7 +99,7 @@ import type { SidebarThreadSummary } from "../../types";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
-import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
+import { EnvironmentIcon } from "../EnvironmentMachineIcon";
 import {
   AlarmClockFilledIcon,
   CircleAlertFilledIcon,
@@ -421,7 +421,7 @@ function SidebarThreadTooltip({
   projectIconFallbacks: ReadonlyArray<ProjectFaviconProject>;
   projectDisplayName: string | null;
   environmentLabel: string | null;
-  environmentMachine: EnvironmentMachineKind;
+  environmentMachine: EnvironmentIconKind;
   providerEntry: SidebarProviderEntry | null;
   providerEntryByInstanceId: ReadonlyMap<string, SidebarProviderEntry>;
   showInstanceBadge: boolean;
@@ -478,7 +478,7 @@ function SidebarThreadTooltip({
         ) : null}
         {environmentLabel ? (
           <div className="flex min-w-0 items-center gap-2">
-            <EnvironmentMachineIcon
+            <EnvironmentIcon
               kind={environmentMachine}
               className="size-3 shrink-0 stroke-muted-foreground"
             />
@@ -997,7 +997,7 @@ type SidebarThreadRowProps = {
   readOpensPullRequestsInRightPanel: () => boolean;
   jumpLabel: string | null;
   environmentLabel: string | null;
-  environmentMachine: EnvironmentMachineKind;
+  environmentMachine: EnvironmentIconKind;
   project: EnvironmentProject | null;
   /** Projects whose icons the row tries, in order, when its own checkout has none. */
   projectIconFallbacks?: ReadonlyArray<EnvironmentProject> | undefined;
@@ -1629,8 +1629,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   );
 
   const environmentIcon = (
-    <EnvironmentMachineIcon
-      aria-hidden
+    <EnvironmentIcon
       kind={props.environmentMachine}
       className="size-3.5 shrink-0 text-icon-muted"
     />
@@ -2432,7 +2431,7 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
   projectIconFallbacks?: ReadonlyArray<EnvironmentProject> | undefined;
   projectDisplayName: string | null;
   environmentLabel: string | null;
-  environmentMachine: EnvironmentMachineKind;
+  environmentMachine: EnvironmentIconKind;
   providerEntryByInstanceId: ReadonlyMap<string, SidebarProviderEntry>;
   isHighlighted: boolean;
   isKeyboardHighlighted?: boolean;

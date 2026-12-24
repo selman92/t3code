@@ -1,3 +1,4 @@
+import { type EnvironmentIconKind, isOsLogoKind } from "@t3tools/client-runtime/environment-icon";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type {
   ThreadRowProviderInstance,
@@ -28,7 +29,7 @@ const TITLE_LINE_HEIGHT = 23;
 const METADATA_LINE_HEIGHT = 17;
 const PROJECT_ICON_SIZE = 20;
 
-const MACHINE_SYMBOLS: Record<EnvironmentMachineKind, string> = {
+export const ENVIRONMENT_MACHINE_SYMBOLS: Record<EnvironmentMachineKind, string> = {
   server: "server.rack",
   cloud: "cloud",
   linux: "terminal",
@@ -214,7 +215,7 @@ export interface ThreadRowItemContent {
   readonly issueAction?: (() => void) | undefined;
   readonly pr: ThreadRowPrDisplay | null;
   readonly environmentLabel: string | null;
-  readonly environmentMachine: EnvironmentMachineKind | undefined;
+  readonly environmentMachine: EnvironmentIconKind | undefined;
   readonly agents: {
     readonly instance: ThreadRowProviderInstance;
     readonly historyDrivers: ReadonlyArray<string>;
@@ -232,6 +233,26 @@ function isTextItem(token: SidebarRowToken): boolean {
     token.id === "projectName" ||
     (token.id === "environment" && token.form !== "compact") ||
     (token.id === "branch" && token.form !== "compact")
+  );
+}
+
+export function EnvironmentIcon(props: {
+  readonly kind: EnvironmentIconKind;
+  readonly size: number;
+  readonly color: string;
+  /** The row's title color, for the Apple logo. */
+  readonly foreground: string;
+  readonly opacity?: number;
+}) {
+  const { kind } = props;
+  const logo = isOsLogoKind(kind);
+  return (
+    <Icon
+      name={logo ? `sourcecontrol.os-${kind}` : ENVIRONMENT_MACHINE_SYMBOLS[kind]}
+      size={props.size}
+      color={logo ? props.foreground : props.color}
+      opacity={props.opacity ?? 1}
+    />
   );
 }
 
@@ -329,15 +350,19 @@ export function renderThreadRowToken(
       );
     case "environment": {
       if (content.environmentLabel === null) return null;
-      const iconName = content.environmentMachine
-        ? MACHINE_SYMBOLS[content.environmentMachine]
-        : "desktopcomputer";
-      if (token.form === "compact") {
-        return <Icon name={iconName} size={13} color={tertiary} opacity={opacity} />;
-      }
+      const icon = (
+        <EnvironmentIcon
+          kind={content.environmentMachine ?? "desktop"}
+          size={13}
+          color={tertiary}
+          foreground={foreground}
+          opacity={opacity}
+        />
+      );
+      if (token.form === "compact") return icon;
       return (
         <View layout={INLINE_ROW_LAYOUT}>
-          <Icon name={iconName} size={13} color={tertiary} opacity={opacity} />
+          {icon}
           <Text
             fontSize={13}
             lineHeight={METADATA_LINE_HEIGHT}

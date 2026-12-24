@@ -1,8 +1,16 @@
+import {
+  isOsLogoKind,
+  osLogos,
+  type EnvironmentIconKind,
+} from "@t3tools/client-runtime/environment-icon";
 import type { EnvironmentMachineKind } from "@t3tools/contracts";
 import { msg, type Msg } from "gt-react";
 import { CloudIcon, LaptopIcon, MonitorIcon, ServerIcon, type LucideProps } from "lucide-react";
 import type { FunctionComponent, SVGProps } from "react";
+
+import { cn } from "~/lib/utils";
 import { LinuxIcon } from "./Icons";
+import { SourceControlIconArtwork } from "./SourceControlIconArtwork";
 
 function LucideLike(props: SVGProps<SVGSVGElement>) {
   return (
@@ -71,4 +79,26 @@ export function EnvironmentMachineIcon({
 }: LucideProps & { readonly kind: EnvironmentMachineKind }) {
   const Icon = ICON_BY_KIND[kind];
   return <Icon {...props} />;
+}
+
+/** Decorative: callers name the machine. */
+export function EnvironmentIcon(props: {
+  readonly kind: EnvironmentIconKind;
+  readonly className: string;
+}) {
+  if (!isOsLogoKind(props.kind)) {
+    return <EnvironmentMachineIcon aria-hidden kind={props.kind} className={props.className} />;
+  }
+  return (
+    <SourceControlIconArtwork
+      icon={osLogos[props.kind]}
+      // Settled rows mute every element inside them, so the color goes on the paths, as important.
+      // A theme can pair a light page with a dark sidebar, so the sidebar needs its own color.
+      className={cn(
+        props.className,
+        "stroke-transparent not-forced-colors:*:text-foreground!",
+        "not-forced-colors:[[data-app-sidebar]_&>*]:text-sidebar-foreground!",
+      )}
+    />
+  );
 }

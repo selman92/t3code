@@ -8,11 +8,14 @@ import forgejo from "./forgejo.svg";
 import gitcafe from "./gitcafe.svg";
 import github from "./github.svg";
 import gitlab from "./gitlab.svg";
+import oslinux from "./os-linux.svg";
+import osmacos from "./os-macos.svg";
+import oswindows from "./os-windows.svg";
 import tanstacksource from "./tanstack-source.svg";
 import trackerjira from "./tracker-jira.svg";
 import trackerlinear from "./tracker-linear.svg";
 
-/** Host kinds, and `tracker-<kind>` for issue trackers. A tinted mark is drawn as a mask. */
+/** Host kinds, `tracker-<kind>` issue trackers and `os-<kind>` logos. A tinted mark is a mask. */
 export const sourceControlMarks: Record<string, { image: ImageLoader; tinted: boolean }> = {
   "azure-devops": { image: azuredevops, tinted: false },
   bitbucket: { image: bitbucket, tinted: false },
@@ -21,6 +24,9 @@ export const sourceControlMarks: Record<string, { image: ImageLoader; tinted: bo
   gitcafe: { image: gitcafe, tinted: false },
   github: { image: github, tinted: true },
   gitlab: { image: gitlab, tinted: false },
+  "os-linux": { image: oslinux, tinted: false },
+  "os-macos": { image: osmacos, tinted: true },
+  "os-windows": { image: oswindows, tinted: false },
   "tanstack-source": { image: tanstacksource, tinted: true },
   "tracker-jira": { image: trackerjira, tinted: true },
   "tracker-linear": { image: trackerlinear, tinted: true },

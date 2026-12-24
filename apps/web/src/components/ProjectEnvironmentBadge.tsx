@@ -1,14 +1,15 @@
-import type { EnvironmentId, EnvironmentMachineKind } from "@t3tools/contracts";
+import type { EnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
+import type { EnvironmentId } from "@t3tools/contracts";
 import { useGT } from "gt-react";
 
 import type { SidebarProjectSnapshot } from "~/sidebarProjectGrouping";
-import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
+import { EnvironmentIcon } from "./EnvironmentMachineIcon";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
 export function ProjectEnvironmentBadge(props: {
   readonly group: Pick<SidebarProjectSnapshot, "memberProjects">;
   readonly primaryEnvironmentId: EnvironmentId | null;
-  readonly machineByEnvironmentId: ReadonlyMap<EnvironmentId, EnvironmentMachineKind>;
+  readonly machineByEnvironmentId: ReadonlyMap<EnvironmentId, EnvironmentIconKind>;
 }) {
   const gt = useGT();
   const remoteMembers = props.group.memberProjects
@@ -37,8 +38,7 @@ export function ProjectEnvironmentBadge(props: {
       }
       label={description}
     >
-      <EnvironmentMachineIcon
-        aria-hidden
+      <EnvironmentIcon
         kind={props.machineByEnvironmentId.get(first.environmentId) ?? "server"}
         className="size-3.5"
       />

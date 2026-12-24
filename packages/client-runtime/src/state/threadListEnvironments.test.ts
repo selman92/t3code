@@ -17,6 +17,8 @@ function makeConfig(
       readonly checkedAt?: string;
     }>;
     readonly machine?: "laptop" | "desktop" | "server";
+    readonly os?: "darwin" | "linux" | "windows" | "unknown";
+    readonly environmentIcon?: "cloud" | null;
     readonly threadAutoSettleOptOut?: boolean;
     readonly snoozePresets?: ReadonlyArray<SnoozePresetSetting> | undefined;
   } = {},
@@ -30,14 +32,40 @@ function makeConfig(
         options.threadAutoSettleOptOut === undefined
           ? {}
           : { threadAutoSettleOptOut: options.threadAutoSettleOptOut },
-      platform: { machine: options.machine ?? "laptop" },
+      platform: { os: options.os ?? "unknown", machine: options.machine ?? "laptop" },
     },
-    settings:
-      options.snoozePresets === undefined ? {} : { snoozePresets: [...options.snoozePresets] },
+    settings: {
+      environmentIcon: options.environmentIcon ?? null,
+      ...(options.snoozePresets === undefined ? {} : { snoozePresets: [...options.snoozePresets] }),
+    },
   } as unknown as ServerConfig;
 }
 
 describe("createThreadListEnvironmentsAtom", () => {
+  it("shows a machine's system logo unless the user picked an icon or the system is unknown", () => {
+    const configs = {
+      windows: makeConfig({ os: "windows" }),
+      macos: makeConfig({ os: "darwin" }),
+      linux: makeConfig({ os: "linux" }),
+      cloud: makeConfig({ os: "linux", environmentIcon: "cloud" }),
+      laptop: makeConfig({ os: "unknown" }),
+    };
+    const ids = Object.keys(configs).map((id) => EnvironmentId.make(id));
+    const environmentsAtom = createThreadListEnvironmentsAtom(
+      Atom.make(new Map(ids.map((id) => [id, configs[id as keyof typeof configs]]))),
+      Atom.make(ids),
+    );
+    const registry = AtomRegistry.make();
+    try {
+      const { iconByEnvironmentId } = registry.get(environmentsAtom);
+      expect(Object.fromEntries(iconByEnvironmentId)).toEqual(
+        Object.fromEntries(ids.map((id) => [id, id])),
+      );
+    } finally {
+      registry.dispose();
+    }
+  });
+
   it("keeps the 8 unaffected collections stable as 12 hosts connect one at a time", () => {
     const hostIds = Array.from({ length: 12 }, (_, index) =>
       EnvironmentId.make(`host-${String(index + 1).padStart(2, "0")}`),

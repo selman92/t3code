@@ -356,7 +356,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
   const now = useThreadListNow(threads);
   const {
     providersByEnvironmentId,
-    machineByEnvironmentId,
+    iconByEnvironmentId,
     settlementEnvironmentIds,
     snoozeEnvironmentIds,
     snoozePresetsByEnvironmentId,
@@ -534,7 +534,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     projectTitleByProjectKey,
     environmentLabelsById,
     providersByEnvironmentId,
-    machineByEnvironmentId,
+    iconByEnvironmentId,
     settlementEnvironmentIds,
     snoozeEnvironmentIds,
     pinningEnvironmentIds,
@@ -598,7 +598,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
                 ? (environmentLabelsById.get(item.pendingTask.environmentId) ?? null)
                 : null
             }
-            environmentMachine={machineByEnvironmentId.get(item.pendingTask.environmentId)}
+            environmentMachine={iconByEnvironmentId.get(item.pendingTask.environmentId)}
             pane="sidebar"
             showPendingDivider={item.showPendingDivider}
             jumpHint={jumpHintByKey?.get(item.key)}
@@ -658,7 +658,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
                 ? (environmentLabelsById.get(thread.environmentId) ?? null)
                 : null
             }
-            environmentMachine={machineByEnvironmentId.get(thread.environmentId)}
+            environmentMachine={iconByEnvironmentId.get(thread.environmentId)}
             searchMatch={searchMatch}
             // Only rows that show the query get it, so a new one does not render the others.
             searchQuery={searchMatch ? threadSearch.query : ""}

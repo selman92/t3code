@@ -30,6 +30,8 @@ Run `t3 connect request status` to check progress or `t3 connect request cancel`
 
 Environments use their machine's name. To rename one on every device, choose **Rename…** from its menu in **Settings → Environments**, run `t3 environment name "Big Box"` on the host, or set `"environmentName"` in its `userdata/settings.json`. Connected devices show the new name right away.
 
+The thread list shows the machine's Windows, Apple, or Linux logo beside its name. On web and desktop, choose **Icon** from the same menu to replace the logo on every device. Pick the icon marked **detected** or **default** to bring the logo back.
+
 ### Approve new devices
 
 By default, any device signed into your T3 Connect account can connect. Turn on **Require approval for new devices** in **Settings → Sharing & access** on the host so new devices must present a short code (valid 10 minutes) that you approve from an existing device or via `t3 auth connect-device approve <code>`. Revoke devices anytime in **Settings → Sharing & access** or `t3 auth connect-device revoke <code>`.

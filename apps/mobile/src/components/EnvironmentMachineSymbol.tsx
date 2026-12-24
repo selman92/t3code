@@ -1,6 +1,12 @@
+import {
+  isOsLogoKind,
+  osLogos,
+  type EnvironmentIconKind,
+} from "@t3tools/client-runtime/environment-icon";
 import type { EnvironmentMachineKind } from "@t3tools/contracts";
 import { msg, useMessages, type Msg } from "gt-react-native";
 
+import { SourceControlIcon } from "../features/projects/SourceControlIcon";
 import { SymbolView, type AppSymbolName } from "./ui/AppSymbol";
 
 export const ENVIRONMENT_MACHINE_SYMBOLS = {
@@ -38,4 +44,18 @@ export function EnvironmentMachineSymbol(props: {
       type="monochrome"
     />
   );
+}
+
+/**
+ * A thread list's machine icon: the system's logo in its own colors, else the machine symbol.
+ * The logo is decorative: callers name the machine.
+ */
+export function EnvironmentIcon(props: {
+  readonly kind: EnvironmentIconKind;
+  readonly size: number;
+  readonly tintColorClassName: string;
+}) {
+  const { kind } = props;
+  if (!isOsLogoKind(kind)) return <EnvironmentMachineSymbol {...props} kind={kind} />;
+  return <SourceControlIcon icon={osLogos[kind]} size={props.size} colorClassName="accent-icon" />;
 }

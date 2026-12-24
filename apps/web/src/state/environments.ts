@@ -207,6 +207,10 @@ export function useEnvironmentMachines() {
   return useAtomValue(environmentSummaries.machineByIdAtom);
 }
 
+export function useEnvironmentIcons() {
+  return useAtomValue(environmentSummaries.iconByIdAtom);
+}
+
 export function useEnvironmentMachine(environmentId: EnvironmentId | null) {
   return useAtomValue(environmentSummaries.machineByIdAtom, (machines) =>
     environmentId === null ? "server" : (machines.get(environmentId) ?? "server"),

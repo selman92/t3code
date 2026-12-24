@@ -512,7 +512,7 @@ export function HomeScreen(props: HomeScreenProps) {
   const listEnvironments = useAtomValue(threadListEnvironmentsAtom);
   const {
     providersByEnvironmentId,
-    machineByEnvironmentId,
+    iconByEnvironmentId,
     settlementEnvironmentIds,
     snoozeEnvironmentIds,
     snoozePresetsByEnvironmentId,
@@ -716,7 +716,7 @@ export function HomeScreen(props: HomeScreenProps) {
               ? (environmentLabelsById.get(item.pendingTask.environmentId) ?? null)
               : null
           }
-          environmentMachine={machineByEnvironmentId.get(item.pendingTask.environmentId)}
+          environmentMachine={iconByEnvironmentId.get(item.pendingTask.environmentId)}
           showPendingDivider={item.showPendingDivider}
           jumpHint={jumpHintByKey?.get(item.key)}
           showTrailingDivider={item.showTrailingDivider}
@@ -853,7 +853,7 @@ export function HomeScreen(props: HomeScreenProps) {
             ? (environmentLabelsById.get(thread.environmentId) ?? null)
             : null
         }
-        environmentMachine={machineByEnvironmentId.get(thread.environmentId)}
+        environmentMachine={iconByEnvironmentId.get(thread.environmentId)}
         searchMatch={searchMatch}
         // Only rows that show the query get it, so a new one does not render the others.
         searchQuery={searchMatch ? threadSearch.query : ""}
@@ -903,7 +903,7 @@ export function HomeScreen(props: HomeScreenProps) {
     projectIconFallbacksByKey,
     projectTitleByProjectKey: projectTitleByProjectKey,
     providersByEnvironmentId,
-    machineByEnvironmentId,
+    iconByEnvironmentId,
     settlementEnvironmentIds,
     snoozeEnvironmentIds,
     pinningEnvironmentIds,

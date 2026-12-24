@@ -1,5 +1,6 @@
 import { foldSearchText } from "@t3tools/shared/path";
 import { useAtomValue } from "@effect/atom-react";
+import type { EnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
 import type {
   EnvironmentProject,
   EnvironmentThreadShell,
@@ -74,7 +75,6 @@ import {
 } from "@t3tools/client-runtime/thread-row-layout";
 import {
   type EnvironmentId,
-  type EnvironmentMachineKind,
   type ProjectId,
   THREAD_JUMP_KEYBINDING_COMMANDS,
 } from "@t3tools/contracts";
@@ -194,12 +194,12 @@ import {
   setActiveThreadSearch,
 } from "./threadSearchHistory.ts";
 import {
-  ENVIRONMENT_MACHINE_SYMBOLS,
   ThreadListRow,
   threadRowsEqual,
   type ThreadRowContext,
   type ThreadRowData,
 } from "./ThreadListRow.tsx";
+import { ENVIRONMENT_MACHINE_SYMBOLS } from "./ThreadRowLines.tsx";
 import { useBottomInset, useListBottomPadding } from "../../ui/bottomInsets.ts";
 import { useSafeArea } from "../../ui/safeArea.ts";
 
@@ -224,7 +224,7 @@ type Rows = {
     readonly task: PendingTask;
     readonly showDivider: boolean;
     readonly environmentLabel: string | null;
-    readonly machine: EnvironmentMachineKind | undefined;
+    readonly machine: EnvironmentIconKind | undefined;
     readonly projectIconFallbacks: ReadonlyArray<EnvironmentProject> | undefined;
     readonly sidebarPane: boolean;
     readonly jumpHint: string | undefined;
@@ -1240,7 +1240,7 @@ function ChatsContent() {
         // Only rows from several environments name theirs.
         environmentLabel:
           environmentCount > 1 ? (labelByEnvironmentId.get(environmentId) ?? null) : null,
-        machine: listEnvironments.machineByEnvironmentId.get(environmentId),
+        machine: listEnvironments.iconByEnvironmentId.get(environmentId),
         providers: listEnvironments.providersByEnvironmentId.get(environmentId),
         providerInstance: resolveProviderInstance(thread),
         settlementSupported: settlementEnvironmentIds.has(environmentId),
@@ -1506,7 +1506,7 @@ function ChatsContent() {
             showDivider: entry.showPendingDivider,
             environmentLabel:
               environmentCount > 1 ? (labelByEnvironmentId.get(environmentId) ?? null) : null,
-            machine: machineByEnvironmentId.get(environmentId),
+            machine: listEnvironments.iconByEnvironmentId.get(environmentId),
             sidebarPane: inSidebar,
             projectIconFallbacks: projectIconFallbacksByKey.get(
               `${environmentId}:${entry.pendingTask.projectId}`,
@@ -1628,7 +1628,6 @@ function ChatsContent() {
     jumpHintByKey,
     contextFor,
     labelByEnvironmentId,
-    machineByEnvironmentId,
     projectIconFallbacksByKey,
     operateScopes,
     listEnvironments,

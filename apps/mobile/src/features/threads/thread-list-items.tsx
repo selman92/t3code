@@ -27,6 +27,7 @@ import { staleThreadRowEnvironmentIdsAtom, threadEnvironment } from "../../state
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useVisibleSecondClock } from "./use-visible-second-clock";
 import type { ThreadMoveDestination } from "./threadOrder";
+import type { EnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
 import type {
   EnvironmentProject,
   EnvironmentThreadShell,
@@ -37,12 +38,7 @@ import {
   resolveThreadWorkingStartedAt,
   workingDurationShownMs,
 } from "@t3tools/client-runtime/state/models";
-import {
-  type EnvironmentId,
-  type EnvironmentMachineKind,
-  type ThreadGroup,
-  type ThreadIssueLink,
-} from "@t3tools/contracts";
+import { type EnvironmentId, type ThreadGroup, type ThreadIssueLink } from "@t3tools/contracts";
 import { toServerClock } from "@t3tools/client-runtime/clock";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { issueChoiceLabels } from "@t3tools/client-runtime/issue-presentation";
@@ -89,7 +85,7 @@ import type { ThreadListProvider } from "../../state/thread-list-environments";
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import { Menu } from "../../components/ui/Menu";
-import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSymbol";
+import { EnvironmentIcon } from "../../components/EnvironmentMachineSymbol";
 import { ThreadGroupIcon, ThreadGroupTint } from "./ThreadGroupEditSheet";
 import { ProjectFavicon } from "../../components/ProjectFavicon";
 import { groupIconFallbacks, sameProjects } from "@t3tools/client-runtime/state/project-grouping";
@@ -1213,7 +1209,7 @@ export const ThreadListPendingRow = memo(function ThreadListPendingRow(props: {
   /** Projects whose icons the row tries, in order, when its own checkout has none. */
   readonly projectIconFallbacks: ReadonlyArray<EnvironmentProject> | undefined;
   readonly environmentLabel: string | null;
-  readonly environmentMachine?: EnvironmentMachineKind;
+  readonly environmentMachine?: EnvironmentIconKind;
   readonly pane?: "screen" | "sidebar";
   readonly showPendingDivider: boolean;
   /** The thread jump shortcut, while its modifier is held. */
@@ -1462,7 +1458,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   readonly providers: ReadonlyArray<ThreadListProvider> | undefined;
   readonly providerInstance: ThreadRowProviderInstance | null;
   readonly environmentLabel: string | null;
-  readonly environmentMachine?: EnvironmentMachineKind;
+  readonly environmentMachine?: EnvironmentIconKind;
   readonly rowLayout: SidebarRowLayout;
   readonly threadSwipes?: ThreadSwipePreferences;
   readonly pane?: "screen" | "sidebar";
@@ -2930,7 +2926,7 @@ export interface ThreadRowItemContent {
   /** Makes the pull request badge a button; the settings preview leaves it inert. */
   readonly pullRequestAction?: { readonly label: string; readonly onPress: () => void } | null;
   readonly environmentLabel: string | null;
-  readonly environmentMachine?: EnvironmentMachineKind | undefined;
+  readonly environmentMachine?: EnvironmentIconKind | undefined;
   readonly agents: {
     readonly instance: ThreadRowProviderInstance;
     readonly iconUrl: string | null | undefined;
@@ -3019,7 +3015,7 @@ export function threadRowItemNode(
       return content.environmentLabel ? (
         <View className="min-w-0 flex-row items-center gap-1">
           {content.environmentMachine ? (
-            <EnvironmentMachineSymbol
+            <EnvironmentIcon
               kind={content.environmentMachine}
               size={metrics.machineIconSize}
               tintColorClassName={tone.icon}
