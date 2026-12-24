@@ -2287,6 +2287,7 @@
   "7785b9c923092c58": "Durée",
   "e04f13145dc71ca0": "Étapes",
   "e2e98aa1315fa06c": "Arrêter les sous-agents actifs ?",
+  "a9267f407fa7ee8d": ["Arrête ", ["count"], " sous-agents actifs sur ", ["total"], ". Les autres doivent être arrêtés depuis leur propre fil."],
   "359206f8b3879682": "Tous les sous-agents encore actifs dans ce fil s’arrêtent.",
   "76039f6be23b0a56": "Citation",
   "fea1957480779ef6": "Citer le message",

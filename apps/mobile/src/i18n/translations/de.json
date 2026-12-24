@@ -2315,6 +2315,7 @@
   "7785b9c923092c58": "Laufzeit",
   "e04f13145dc71ca0": "Schritte",
   "e2e98aa1315fa06c": "Aktive Subagenten stoppen?",
+  "a9267f407fa7ee8d": ["Stoppt ", ["count"], " von ", ["total"], " aktiven Subagents. Andere müssen in ihrem eigenen Thread gestoppt werden."],
   "359206f8b3879682": "Alle Subagenten, die in diesem Thread noch arbeiten, werden gestoppt.",
   "76039f6be23b0a56": "Zitat",
   "fea1957480779ef6": "Nachricht zitieren",

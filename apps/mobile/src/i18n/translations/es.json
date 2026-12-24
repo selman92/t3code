@@ -2287,6 +2287,7 @@
   "7785b9c923092c58": "Duración",
   "e04f13145dc71ca0": "Pasos",
   "e2e98aa1315fa06c": "¿Detener los subagentes activos?",
+  "a9267f407fa7ee8d": ["Detiene ", ["count"], " de ", ["total"], " subagentes activos. Los demás deben detenerse desde su propio hilo."],
   "359206f8b3879682": "Se detienen todos los subagentes que aún trabajan en este hilo.",
   "76039f6be23b0a56": "Cita",
   "fea1957480779ef6": "Citar mensaje",

@@ -2287,6 +2287,7 @@
   "7785b9c923092c58": "Duração",
   "e04f13145dc71ca0": "Etapas",
   "e2e98aa1315fa06c": "Parar os subagentes ativos?",
+  "a9267f407fa7ee8d": ["Para ", ["count"], " de ", ["total"], " subagentes ativos. Os outros precisam ser parados no próprio tópico."],
   "359206f8b3879682": "Todos os subagentes que ainda trabalham nesta thread são parados.",
   "76039f6be23b0a56": "Citação",
   "fea1957480779ef6": "Citar mensagem",

@@ -115,7 +115,10 @@ function isContinuationRun(
   return message?.createdBy === "system" || message?.delegatedCompletion !== undefined;
 }
 
-/** The latest run that owns one of these agents, plus the runs that carried on after it. */
+/**
+ * The run chain owning these agents: walks back from the latest owning run through continuation
+ * runs to the root of that chain, and forward through any trailing continuation runs.
+ */
 function resolveSwimlaneRuns(
   projection: Pick<OrchestrationV2ThreadProjection, "runs" | "messages">,
   rows: ReadonlyArray<ThreadSubagentOverviewRow>,
@@ -125,14 +128,16 @@ function resolveSwimlaneRuns(
     projection.runs.filter((run) => run.status !== "rolled_back" && run.startedAt !== null),
     (left, right) => left.ordinal - right.ordinal,
   );
-  const first = started.findLastIndex((run) => owners.has(run.id));
-  if (first === -1) return { runs: [], latest: false };
-  let end = first + 1;
+  const lastOwner = started.findLastIndex((run) => owners.has(run.id));
+  if (lastOwner === -1) return { runs: [], latest: false };
+  let first = lastOwner;
+  while (first > 0 && isContinuationRun(started[first]!, projection.messages)) first -= 1;
+  let end = lastOwner + 1;
   while (end < started.length && isContinuationRun(started[end]!, projection.messages)) end += 1;
   return { runs: started.slice(first, end), latest: end === started.length };
 }
 
-function stepState(row: ThreadSubagentOverviewRow): AgentSwimlaneStepState {
+function stepState(row: ThreadSubagentOverviewRow, settledRun: boolean): AgentSwimlaneStepState {
   switch (row.status) {
     case "pending":
       return row.startedAt === null ? "pending" : "running";
@@ -144,7 +149,7 @@ function stepState(row: ThreadSubagentOverviewRow): AgentSwimlaneStepState {
     case "interrupted":
       return "stopped";
     case "idle":
-      return row.rawSubagent?.parked === true ? "waiting" : "done";
+      return row.rawSubagent?.parked === true && !settledRun ? "waiting" : "done";
     case "completed":
       return "done";
   }
@@ -160,11 +165,11 @@ function rowName(row: ThreadSubagentOverviewRow, resolve: M): string {
   return prompt ? promptTitle(prompt) : resolve(msg("Subagent"));
 }
 
-/** Where the orchestrator worked: its runs, minus the time an agent it started was working. */
+/** Where the orchestrator worked: each run minus blocking native agents owned by that run. */
 function orchestratorSpans(
   runs: ReadonlyArray<Run>,
   activeRunId: Run["id"] | null,
-  busy: ReadonlyArray<readonly [number, number]>,
+  busyByRun: ReadonlyMap<Run["id"], ReadonlyArray<readonly [number, number]>>,
 ): ReadonlyArray<readonly [number, number]> {
   const spans: Array<readonly [number, number]> = [];
   const push = (start: number, end: number) => {
@@ -176,7 +181,7 @@ function orchestratorSpans(
     const end =
       millis(run.completedAt) ?? (run.id === activeRunId ? Number.POSITIVE_INFINITY : start);
     let cursor = start;
-    for (const [busyStart, busyEnd] of busy) {
+    for (const [busyStart, busyEnd] of busyByRun.get(run.id) ?? []) {
       if (busyEnd <= cursor) continue;
       if (busyStart >= end) break;
       if (busyStart >= cursor) push(cursor, busyStart);
@@ -267,14 +272,36 @@ export function deriveAgentSwimlane(input: {
   );
   if (ordered.length === 0) return null;
 
+  const activeRun = resolveActiveThreadRun(projection);
+  const activeRunId = runs.some((run) => run.id === activeRun?.id) ? activeRun!.id : null;
+  const running = activeRunId !== null || anyActive;
+
   const agentSteps = ordered.map(({ row, startMs }, index): AgentSwimlaneStep => {
     const remote = row.subagent?.remoteChild;
     const childId = remote?.threadId ?? row.childThreadId;
     const childEnvironmentId = remote?.environmentId ?? input.environmentId;
-    const request = input.childInputs?.find(
-      (child) => child.id === childId && child.environmentId === childEnvironmentId,
-    );
-    const state = stepState(row);
+    const workflowMemberIds =
+      row.workflowGroup === null
+        ? []
+        : [
+            ...row.workflowGroup.phases.flatMap((phase) => phase.members),
+            ...row.workflowGroup.unphasedMembers,
+          ]
+            .map((member) => member.childThreadId)
+            .filter((id): id is string => id !== null);
+    const matchingInputs =
+      input.childInputs?.filter(
+        (child) =>
+          (child.id === childId && child.environmentId === childEnvironmentId) ||
+          (child.environmentId === input.environmentId && workflowMemberIds.includes(child.id)),
+      ) ?? [];
+    const attention =
+      matchingInputs.length === 0
+        ? null
+        : matchingInputs.some((child) => child.hasPendingApprovals)
+          ? "approval"
+          : "user_input";
+    const state = stepState(row, !running);
     const open = state === "pending" || state === "running" || state === "waiting";
     return {
       id: row.key,
@@ -288,19 +315,32 @@ export function deriveAgentSwimlane(input: {
             startMs,
             millis(row.completedAt ?? row.rawSubagent?.updatedAt ?? row.updatedAt) ?? startMs,
           ),
-      attention:
-        request === undefined ? null : request.hasPendingApprovals ? "approval" : "user_input",
+      attention,
       row,
     };
   });
 
-  const activeRun = resolveActiveThreadRun(projection);
-  const activeRunId = runs.some((run) => run.id === activeRun?.id) ? activeRun!.id : null;
-  const running = activeRunId !== null || anyActive;
-  const busy = agentSteps
-    .filter((step) => step.row?.depth === 0 && step.state !== "pending")
-    .map((step) => [step.startMs, step.endMs ?? Number.POSITIVE_INFINITY] as const);
-  const orchestratorSteps = orchestratorSpans(runs, activeRunId, busy).map(
+  // Only synchronous provider-native agents block their owning run; app-owned background tasks and
+  // parked swarm workers run alongside the orchestrator.
+  const busyByRun = new Map<Run["id"], Array<readonly [number, number]>>();
+  for (const step of agentSteps) {
+    const raw = step.row?.rawSubagent;
+    if (
+      step.row?.depth !== 0 ||
+      step.state === "pending" ||
+      raw == null ||
+      raw.origin !== "provider_native" ||
+      raw.parked === true ||
+      raw.runId === null
+    ) {
+      continue;
+    }
+    const list = busyByRun.get(raw.runId);
+    const span = [step.startMs, step.endMs ?? Number.POSITIVE_INFINITY] as const;
+    if (list) list.push(span);
+    else busyByRun.set(raw.runId, [span]);
+  }
+  const orchestratorSteps = orchestratorSpans(runs, activeRunId, busyByRun).map(
     ([startMs, endMs], index): AgentSwimlaneStep => ({
       id: `orchestrator:${index}`,
       lane: 0,
@@ -362,6 +402,10 @@ export function deriveAgentSwimlane(input: {
 
   const doneSteps = steps.filter((step) => step.endMs !== null).length;
   const runStartMs = Math.min(...steps.map((step) => step.startMs));
+  const settledRunEndMs = Math.max(
+    ...steps.map((step) => step.endMs ?? step.startMs),
+    ...runs.map((run) => millis(run.completedAt) ?? millis(run.startedAt) ?? runStartMs),
+  );
   return {
     title: input.title,
     agents: [
@@ -383,7 +427,7 @@ export function deriveAgentSwimlane(input: {
     steps,
     handoffs,
     runStartMs,
-    runEndMs: running ? null : Math.max(...steps.map((step) => step.endMs ?? step.startMs)),
+    runEndMs: running ? null : settledRunEndMs,
     running,
     outcome: running ? null : runOutcome(runs.at(-1)),
     progress: running ? doneSteps / steps.length : 1,
@@ -517,14 +561,14 @@ export interface AgentSwimlaneColor {
 const ORCHESTRATOR_COLOR: AgentSwimlaneColor = {
   light: "#2f8cff",
   dark: "#3894ff",
-  lightText: "#1d64c8",
+  lightText: "#1752a8",
   darkText: "#8ec5ff",
 };
 
 const AGENT_COLORS: ReadonlyArray<AgentSwimlaneColor> = [
   { light: "#8b5cf6", dark: "#a78bfa", lightText: "#5b21b6", darkText: "#cbb6ff" },
-  { light: "#14b8a6", dark: "#2dd4bf", lightText: "#0f766e", darkText: "#6ee7d8" },
-  { light: "#f59e0b", dark: "#fbbf24", lightText: "#b45309", darkText: "#fcd98a" },
+  { light: "#14b8a6", dark: "#2dd4bf", lightText: "#0d5f59", darkText: "#6ee7d8" },
+  { light: "#f59e0b", dark: "#fbbf24", lightText: "#8a3c06", darkText: "#fcd98a" },
   { light: "#f43f5e", dark: "#fb7185", lightText: "#be123c", darkText: "#fda4b4" },
   { light: "#6366f1", dark: "#818cf8", lightText: "#4338ca", darkText: "#b4bcfd" },
 ];

@@ -182,6 +182,71 @@ describe("deriveAgentSwimlane", () => {
     expect(model?.steps.map((step) => step.attention)).toEqual([null, "approval"]);
   });
 
+  it("keeps the orchestrator visible during background app-owned delegation and continuation runs", () => {
+    const model = swimlane(
+      [run(1, 0, 10), run(2, 12, null, { delegatedCompletion: {} })],
+      [
+        agent("a", 4, null, { origin: "app_owned", runId: RunId.make("run-1") }),
+        agent("b", 14, null, { origin: "app_owned", runId: RunId.make("run-2") }),
+      ],
+    );
+
+    expect(spans(model)).toEqual([
+      ["orchestrator:0", 0, 0, 10],
+      ["orchestrator:1", 0, 12, null],
+      ["thread:child-a", 1, 4, null],
+      ["thread:child-b", 2, 14, null],
+    ]);
+    expect(model?.handoffs.map((h) => [h.id, h.fromStepId, h.toStepId])).toEqual([
+      ["delegate:thread:child-a", "orchestrator:0", "thread:child-a"],
+      ["return:thread:child-a", "thread:child-a", null],
+      ["delegate:thread:child-b", "orchestrator:1", "thread:child-b"],
+      ["return:thread:child-b", "thread:child-b", null],
+    ]);
+    expect(model?.agents[0]?.active).toBe(true);
+  });
+
+  it("settles parked agents and keeps full run duration when the run finishes", () => {
+    const parked = agent("worker", 2, null, {
+      status: "idle",
+      parked: true,
+      updatedAt: at(5),
+    });
+    const model = swimlane([run(1, 0, 30)], [parked]);
+
+    expect(model).toMatchObject({
+      running: false,
+      outcome: "completed",
+      progress: 1,
+      doneSteps: 2,
+      totalSteps: 2,
+    });
+    expect(model?.agents.every((entry) => !entry.active)).toBe(true);
+    expect(agentSwimlaneElapsedMs(model!, T0 + 90_000)).toBe(30_000);
+  });
+
+  it("highlights a workflow bar when one of its member threads needs approval", () => {
+    const workflow = agent("wf", 1, null, {
+      workflow: {
+        name: "Deploy",
+        phases: [],
+        agents: [
+          {
+            index: 0,
+            label: "Build",
+            state: "running",
+            childThreadId: ThreadId.make("wf-member-1"),
+          },
+        ],
+      },
+    });
+    const model = swimlane([run(1, 0, null)], [workflow], {
+      childInputs: [{ environmentId, id: ThreadId.make("wf-member-1"), hasPendingApprovals: true }],
+    });
+
+    expect(model?.steps.find((step) => step.id === "thread:child-wf")?.attention).toBe("approval");
+  });
+
   it("copies as a timeline in start order", () => {
     const model = swimlane([run(1, 0, null)], [agent("a", 65, null)]);
     expect(agentSwimlaneTimelineText(model!)).toBe(

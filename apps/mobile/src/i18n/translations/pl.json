@@ -2297,6 +2297,7 @@
   "7785b9c923092c58": "Czas pracy",
   "e04f13145dc71ca0": "Kroki",
   "e2e98aa1315fa06c": "Zatrzymać aktywnych subagentów?",
+  "a9267f407fa7ee8d": ["Zatrzymuje ", ["count"], " z ", ["total"], " aktywnych subagentów. Pozostałych trzeba zatrzymać w ich własnym wątku."],
   "359206f8b3879682": "Zatrzymają się wszyscy subagenci pracujący jeszcze w tym wątku.",
   "76039f6be23b0a56": "Cytat",
   "fea1957480779ef6": "Cytuj wiadomość",

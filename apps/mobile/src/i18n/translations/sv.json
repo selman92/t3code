@@ -2287,6 +2287,7 @@
   "7785b9c923092c58": "Körtid",
   "e04f13145dc71ca0": "Steg",
   "e2e98aa1315fa06c": "Stoppa aktiva subagenter?",
+  "a9267f407fa7ee8d": ["Stoppar ", ["count"], " av ", ["total"], " aktiva underagenter. Övriga måste stoppas i sin egen tråd."],
   "359206f8b3879682": "Alla subagenter som fortfarande arbetar i den här tråden stoppas.",
   "76039f6be23b0a56": "Citat",
   "fea1957480779ef6": "Citera meddelande",

@@ -45,6 +45,7 @@ import {
 import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { useMessages } from "../../i18n/messages.ts";
+import { useIsFocused } from "../../lib/screenState.ts";
 import { useSecondClock } from "../../lib/useSecondClock.ts";
 import type { DetailRoutes } from "../../routes.ts";
 import { orchestrationEnvironment } from "../../state/orchestration.ts";
@@ -267,8 +268,14 @@ function FactText(props: { readonly children: string }) {
 }
 
 function useSwimlaneElapsed(environmentId: EnvironmentId, swimlane: AgentSwimlane) {
-  const nowMs = useSecondClock(swimlane.running);
-  return agentSwimlaneElapsedMs(swimlane, toServerClock(environmentId, nowMs));
+  const focused = useIsFocused();
+  const nowMs = useSecondClock(swimlane.running && focused);
+  const [lastNowMs, setLastNowMs] = useState(0);
+  if (nowMs > 0 && nowMs !== lastNowMs) setLastNowMs(nowMs);
+  return agentSwimlaneElapsedMs(
+    swimlane,
+    toServerClock(environmentId, nowMs > 0 ? nowMs : lastNowMs),
+  );
 }
 
 function Runtime(props: {
@@ -427,10 +434,16 @@ function SwimlaneMenu(
   const targets = agentSwimlaneStopTargets(swimlane).filter((target) =>
     target.kind === "workflow" ? canStopWorkflow : canOperate,
   );
+  const activeAgentCount = swimlane.steps.filter((step) => step.row?.active === true).length;
+  const partialStop = targets.length > 0 && targets.length < activeAgentCount;
   const stopAll = async () => {
     const confirmed = await confirmAction({
       title: m(msg("Stop active subagents?")),
-      message: m(msg("Every subagent still working in this thread stops.")),
+      message: partialStop
+        ? m(
+            msg`Stops ${{ count: targets.length }} of ${{ total: activeAgentCount }} active subagents. Others must be stopped from their own thread.`,
+          )
+        : m(msg("Every subagent still working in this thread stops.")),
       actionTitle: m(msg({ context: "verb, confirm button" })`Stop`),
       destructive: true,
     });

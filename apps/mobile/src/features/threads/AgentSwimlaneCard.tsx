@@ -263,6 +263,8 @@ function SwimlaneCard({
         </Animated.View>
       ) : (
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={gt`Show swimlanes for ${{ title: swimlane.title }}`}
           className="mt-2 flex-row items-center gap-2 pl-1.5 active:opacity-70"
           onPress={toggle}
         >
@@ -494,6 +496,8 @@ function SwimlaneMenu(
   const targets = agentSwimlaneStopTargets(swimlane).filter((target) =>
     target.kind === "workflow" ? canStopWorkflow : canOperate,
   );
+  const activeAgentCount = swimlane.steps.filter((step) => step.row?.active === true).length;
+  const partialStop = targets.length > 0 && targets.length < activeAgentCount;
   const stopAll = async () => {
     setStopping(true);
     const results = await Promise.all(
@@ -516,7 +520,9 @@ function SwimlaneMenu(
     stop: () =>
       Dialog.confirm({
         title: gt`Stop active subagents?`,
-        message: gt`Every subagent still working in this thread stops.`,
+        message: partialStop
+          ? gt`Stops ${{ count: targets.length }} of ${{ total: activeAgentCount }} active subagents. Others must be stopped from their own thread.`
+          : gt`Every subagent still working in this thread stops.`,
         confirmText: gt({ context: "verb, confirm button" })`Stop`,
         destructive: true,
         onConfirm: () => void stopAll(),
@@ -628,6 +634,9 @@ function SwimlaneTimeline(props: {
             }}
             onScroll={(event) => setPanned(event.nativeEvent.contentOffset.x > 1)}
             scrollEventThrottle={32}
+            onScrollBeginDrag={() => {
+              followRef.current = false;
+            }}
             onScrollEndDrag={(event) => settle(event.nativeEvent.contentOffset.x)}
             onMomentumScrollEnd={(event) => settle(event.nativeEvent.contentOffset.x)}
           >

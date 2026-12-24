@@ -2287,6 +2287,7 @@
   "7785b9c923092c58": "Runtime",
   "e04f13145dc71ca0": "Steps",
   "e2e98aa1315fa06c": "Stop active subagents?",
+  "a9267f407fa7ee8d": ["Stops ", ["count"], " of ", ["total"], " active subagents. Others must be stopped from their own thread."],
   "359206f8b3879682": "Every subagent still working in this thread stops.",
   "76039f6be23b0a56": "Quote",
   "fea1957480779ef6": "Quote message",

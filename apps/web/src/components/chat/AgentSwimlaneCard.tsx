@@ -84,6 +84,7 @@ import {
   useSubagentChildShellsComplete,
 } from "~/state/entities";
 import { useEnvironmentProvidersIgnoringCheckedAt } from "~/state/environments";
+import { useLinkedThreadOpener } from "~/state/linkedThreadView";
 import { orchestrationEnvironment } from "~/state/orchestration";
 import { useEnvironmentScope } from "~/state/session";
 import { threadEnvironment } from "~/state/threads";
@@ -160,7 +161,8 @@ function LiveAgentSwimlaneCard({ threadRef, onOpenThread }: AgentSwimlaneCardPro
   const reopenedRemoteTaskIds = useReopenedRemoteTasks(threadRef);
   const hiddenKeys = useHiddenThreadKeys();
   const childInputs = useChildThreadInputs(threadRef);
-  const providers = useEnvironmentProvidersIgnoringCheckedAt().get(environmentId);
+  const providersByEnvironment = useEnvironmentProvidersIgnoringCheckedAt();
+  const providers = providersByEnvironment.get(environmentId);
 
   const swimlane = deriveThreadAgentSwimlane({
     threadRef,
@@ -180,7 +182,7 @@ function LiveAgentSwimlaneCard({ threadRef, onOpenThread }: AgentSwimlaneCardPro
       threadRef={threadRef}
       swimlane={swimlane}
       parentThread={projection?.thread}
-      providers={providers}
+      providersByEnvironment={providersByEnvironment}
       onOpenThread={onOpenThread}
     />
   );
@@ -190,7 +192,7 @@ function SwimlaneCard(props: {
   readonly threadRef: ScopedThreadRef;
   readonly swimlane: AgentSwimlane;
   readonly parentThread: Pick<OrchestrationV2ThreadShell, "projectId" | "worktreePath"> | undefined;
-  readonly providers: ReadonlyArray<ServerProvider> | undefined;
+  readonly providersByEnvironment: ReadonlyMap<EnvironmentId, ReadonlyArray<ServerProvider>>;
   readonly onOpenThread: OpenThread;
 }) {
   const gt = useGT();
@@ -314,9 +316,9 @@ function SwimlaneCard(props: {
                   <SwimlaneBar
                     key={bar.step.id}
                     bar={bar}
-                    environmentId={environmentId}
+                    threadRef={threadRef}
                     parentThread={props.parentThread}
-                    providers={props.providers}
+                    providersByEnvironment={props.providersByEnvironment}
                     onOpenThread={props.onOpenThread}
                   />
                 )}
@@ -507,6 +509,9 @@ function SwimlaneMenu(props: {
   const targets = agentSwimlaneStopTargets(swimlane).filter((target) =>
     target.kind === "workflow" ? canStopWorkflow : canOperate,
   );
+  const activeAgentCount = swimlane.steps.filter((step) => step.row?.active === true).length;
+  const partialStop = targets.length > 0 && targets.length < activeAgentCount;
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const stopAll = async () => {
     setStopping(true);
     const results = await Promise.all(
@@ -521,6 +526,14 @@ function SwimlaneMenu(props: {
       toastManager.add({ type: "error", title: gt`Could not stop every subagent` });
     }
   };
+  const hideCard = () => {
+    const form = triggerRef.current?.closest("[data-chat-composer-form]");
+    setSwimlaneHidden(threadKey(threadRef), true);
+    const editor = form?.querySelector<HTMLElement>(
+      '[data-chat-composer-surface] [contenteditable="true"], [data-chat-composer-surface] textarea',
+    );
+    editor?.focus();
+  };
   const copy = () => {
     void writeTextToClipboard(agentSwimlaneTimelineText(swimlane)).then(
       () => toastManager.add({ type: "success", title: gt`Timeline copied` }),
@@ -530,7 +543,14 @@ function SwimlaneMenu(props: {
   return (
     <Menu>
       <MenuTrigger
-        render={<Button size="icon-xs" variant="ghost" aria-label={gt`Swimlane actions`} />}
+        render={
+          <Button
+            ref={triggerRef}
+            size="icon-xs"
+            variant="ghost"
+            aria-label={gt`Swimlane actions`}
+          />
+        }
       >
         <MoreHorizontalIcon />
       </MenuTrigger>
@@ -547,7 +567,7 @@ function SwimlaneMenu(props: {
           <CopyIcon />
           <T>Copy timeline</T>
         </MenuItem>
-        <MenuItem onClick={() => setSwimlaneHidden(threadKey(threadRef), true)}>
+        <MenuItem onClick={hideCard}>
           <EyeOffIcon />
           <T>Hide card</T>
         </MenuItem>
@@ -556,7 +576,9 @@ function SwimlaneMenu(props: {
             <MenuSeparator />
             <MenuItem variant="destructive" disabled={stopping} onClick={() => void stopAll()}>
               <SquareIcon />
-              <T>Stop active subagents</T>
+              {partialStop
+                ? gt`Stop ${{ count: targets.length }} of ${{ total: activeAgentCount }} subagents`
+                : gt`Stop active subagents`}
             </MenuItem>
           </>
         ) : null}
@@ -567,10 +589,10 @@ function SwimlaneMenu(props: {
 
 const { axisHeight, laneHeight, barHeight, gutterWidth, anchorRadius } = AGENT_SWIMLANE_GEOMETRY;
 
-/** Ticks once per pixel the playhead travels, so a long run zoomed out hardly paints at all. */
+/** Ticks at most four times a second, slowing further as a long run zooms out. */
 function playheadClock(view: Window, pxPerSec: number): ClockStore<number> {
   const reduced = view.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const periodMs = reduced ? 1000 : Math.min(1000, Math.max(33, 1000 / pxPerSec));
+  const periodMs = reduced ? 1000 : Math.min(1000, Math.max(250, 1000 / pxPerSec));
   return {
     getSnapshot: () => Date.now(),
     subscribe: (listener) => {
@@ -782,15 +804,17 @@ function StepIcon({ step }: { readonly step: AgentSwimlaneStep }) {
 
 function SwimlaneBar(props: {
   readonly bar: AgentSwimlaneBar;
-  readonly environmentId: EnvironmentId;
+  readonly threadRef: ScopedThreadRef;
   readonly parentThread: Pick<OrchestrationV2ThreadShell, "projectId" | "worktreePath"> | undefined;
-  readonly providers: ReadonlyArray<ServerProvider> | undefined;
+  readonly providersByEnvironment: ReadonlyMap<EnvironmentId, ReadonlyArray<ServerProvider>>;
   readonly onOpenThread: OpenThread;
 }) {
   const gt = useGT();
   const trigger = useSideThreadTrigger();
   const { step, x, y, width } = props.bar;
   const { row, attention } = step;
+  const remote = row?.subagent?.remoteChild;
+  const linkedOpener = useLinkedThreadOpener(props.threadRef, remote, step.label);
   const open = step.endMs === null;
   const failed = step.state === "failed";
   const label =
@@ -798,7 +822,13 @@ function SwimlaneBar(props: {
       ? gt`${{ agent: step.label }}: needs approval`
       : attention === "user_input"
         ? gt`${{ agent: step.label }}: needs input`
-        : step.label;
+        : step.state === "failed"
+          ? gt`${{ agent: step.label }}: failed`
+          : step.state === "stopped"
+            ? gt`${{ agent: step.label }}: stopped`
+            : step.state === "done"
+              ? gt`${{ agent: step.label }}: completed`
+              : step.label;
   const content = (
     <span className="sticky left-0 inline-flex h-full max-w-full items-center gap-1.5 px-2.25 text-(length:--swimlane-text-small) font-medium">
       <StepIcon step={step} />
@@ -862,21 +892,27 @@ function SwimlaneBar(props: {
     );
   }
 
-  const remote = row.subagent?.remoteChild;
   const childRef =
     remote !== undefined
       ? scopeThreadRef(remote.environmentId, remote.threadId)
       : row.childThreadId === null
         ? null
-        : scopeThreadRef(props.environmentId, row.childThreadId);
+        : scopeThreadRef(props.threadRef.environmentId, row.childThreadId);
   const handlers =
-    childRef === null
-      ? {}
-      : trigger((intent) => props.onOpenThread(childRef.threadId, childRef.environmentId, intent));
+    remote !== undefined && linkedOpener !== null
+      ? trigger((intent) => linkedOpener.open(intent))
+      : childRef === null
+        ? {}
+        : trigger((intent) =>
+            props.onOpenThread(childRef.threadId, childRef.environmentId, intent),
+          );
   const selection = row.subagent?.modelSelection ?? row.childShell?.modelSelection;
   const providerInstanceId =
     row.subagent?.providerInstanceId ?? selection?.instanceId ?? row.childShell?.providerInstanceId;
-  const provider = props.providers?.find((entry) => entry.instanceId === providerInstanceId);
+  const barProviders = props.providersByEnvironment.get(
+    remote?.environmentId ?? props.threadRef.environmentId,
+  );
+  const provider = barProviders?.find((entry) => entry.instanceId === providerInstanceId);
   return (
     <Tooltip>
       <TooltipTrigger
@@ -904,7 +940,7 @@ function SwimlaneBar(props: {
             origin={row.subagent?.origin ?? "app_owned"}
             modelSelection={selection}
             provider={provider}
-            providers={props.providers}
+            providers={barProviders}
             driver={row.subagent?.driver}
             elapsed={<AgentElapsed agent={toSubagentElapsedInput(row)} />}
             parentThread={props.parentThread}
