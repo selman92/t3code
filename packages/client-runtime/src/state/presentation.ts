@@ -1,6 +1,7 @@
 import type { MarkedText } from "../errors/translatable.ts";
 import {
   resolveEnvironmentMachineKind,
+  type EnvironmentIconKind,
   type EnvironmentId,
   type ServerConfig,
   type ServerProvider,
@@ -9,7 +10,6 @@ import * as Option from "effect/Option";
 import { AsyncResult, Atom } from "effect/reactivity";
 
 import type { ConnectionCatalogEntry } from "../connection/catalog.ts";
-import { resolveEnvironmentIconKind } from "../environmentIcon.ts";
 import { AVAILABLE_CONNECTION_STATE, type SupervisorConnectionState } from "../connection/model.ts";
 import {
   connectionCatalogDisplayUrl,
@@ -387,22 +387,21 @@ export function createEnvironmentSummaryAtoms(input: {
       ? previous
       : next;
   });
-  const byEnvironmentIdAtom = <T>(resolve: (config: EnvironmentServerConfig | null) => T) =>
-    Atom.make((get) => {
-      const next = new Map(
-        get(environmentIdsAtom).map(
-          (environmentId) =>
-            [
-              environmentId,
-              resolve(get(input.presentationAtom(environmentId))?.serverConfig ?? null),
-            ] as const,
-        ),
-      );
-      const previous = Option.getOrNull(get.self<ReadonlyMap<EnvironmentId, T>>());
-      return previous !== null && mapsEqual(previous, next) ? previous : next;
-    });
-  const machineByIdAtom = byEnvironmentIdAtom(resolveEnvironmentMachineKind);
-  const iconByIdAtom = byEnvironmentIdAtom(resolveEnvironmentIconKind);
+  const machineByIdAtom = Atom.make((get) => {
+    const next = new Map(
+      get(environmentIdsAtom).map(
+        (environmentId) =>
+          [
+            environmentId,
+            resolveEnvironmentMachineKind(
+              get(input.presentationAtom(environmentId))?.serverConfig ?? null,
+            ),
+          ] as const,
+      ),
+    );
+    const previous = Option.getOrNull(get.self<ReadonlyMap<EnvironmentId, EnvironmentIconKind>>());
+    return previous !== null && mapsEqual(previous, next) ? previous : next;
+  });
   const pullRequestsSupportedAtom = Atom.make((get) =>
     get(environmentIdsAtom).some(
       (environmentId) =>
@@ -422,7 +421,6 @@ export function createEnvironmentSummaryAtoms(input: {
     identitiesAtom,
     environmentsAtom,
     machineByIdAtom,
-    iconByIdAtom,
     pullRequestsSupportedAtom,
     issuesSupportedAtom,
   };

@@ -1,9 +1,8 @@
-import type { EnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId, EnvironmentIconKind } from "@t3tools/contracts";
 import { useGT } from "gt-react";
 
 import type { SidebarProjectSnapshot } from "~/sidebarProjectGrouping";
-import { EnvironmentIcon } from "./EnvironmentMachineIcon";
+import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
 export function ProjectEnvironmentBadge(props: {
@@ -38,7 +37,8 @@ export function ProjectEnvironmentBadge(props: {
       }
       label={description}
     >
-      <EnvironmentIcon
+      <EnvironmentMachineIcon
+        aria-hidden
         kind={props.machineByEnvironmentId.get(first.environmentId) ?? "server"}
         className="size-3.5"
       />

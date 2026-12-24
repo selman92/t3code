@@ -16,6 +16,10 @@ To replace the desktop interface with your own build or try live edits, see [Cus
 
 Git-backed projects show branch and worktree controls below the composer before the first message. Turn on **Settings → Appearance → Composer context** (web and desktop) to keep those controls visible after the thread starts.
 
+## OS icons
+
+Every environment shows its Windows, Apple, or Linux logo wherever its icon appears. Turn off **Settings → Appearance → OS icons** (per device) to show machine icons, such as a laptop or a server, instead. An [icon you choose for an environment](./remote-access.md#name-your-environments) shows either way.
+
 ## Math
 
 Turn on **Settings → Appearance → Render math** (per device) to render LaTeX in agent replies and Markdown previews on web, desktop, and mobile.

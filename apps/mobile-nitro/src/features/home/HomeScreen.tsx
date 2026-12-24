@@ -1,6 +1,5 @@
 import { foldSearchText } from "@t3tools/shared/path";
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
 import type {
   EnvironmentProject,
   EnvironmentThreadShell,
@@ -74,6 +73,7 @@ import {
   withoutSidebarRowItem,
 } from "@t3tools/client-runtime/thread-row-layout";
 import {
+  type EnvironmentIconKind,
   type EnvironmentId,
   type ProjectId,
   THREAD_JUMP_KEYBINDING_COMMANDS,
@@ -199,7 +199,6 @@ import {
   type ThreadRowContext,
   type ThreadRowData,
 } from "./ThreadListRow.tsx";
-import { ENVIRONMENT_MACHINE_SYMBOLS } from "./ThreadRowLines.tsx";
 import { useBottomInset, useListBottomPadding } from "../../ui/bottomInsets.ts";
 import { useSafeArea } from "../../ui/safeArea.ts";
 
@@ -752,10 +751,7 @@ function ChatsContent() {
           ...filterEnvironments.map((environment) => ({
             value: environment.environmentId,
             label: environment.environmentLabel,
-            systemImage:
-              ENVIRONMENT_MACHINE_SYMBOLS[
-                machineByEnvironmentId.get(environment.environmentId) ?? "server"
-              ],
+            machine: machineByEnvironmentId.get(environment.environmentId) ?? "server",
           })),
         ],
         environmentFilter,
@@ -771,7 +767,7 @@ function ChatsContent() {
         (value) => saveFilters({ projectKey: value === "all" ? null : value }),
       ),
     ];
-    return { chipGroups, chipsKey: JSON.stringify(chipGroups.map((group) => group.items)) };
+    return { chipGroups, chipsKey: JSON.stringify(chipGroups) };
   }, [
     environmentFilter,
     filterEnvironments,
@@ -1240,7 +1236,7 @@ function ChatsContent() {
         // Only rows from several environments name theirs.
         environmentLabel:
           environmentCount > 1 ? (labelByEnvironmentId.get(environmentId) ?? null) : null,
-        machine: listEnvironments.iconByEnvironmentId.get(environmentId),
+        machine: listEnvironments.machineByEnvironmentId.get(environmentId),
         providers: listEnvironments.providersByEnvironmentId.get(environmentId),
         providerInstance: resolveProviderInstance(thread),
         settlementSupported: settlementEnvironmentIds.has(environmentId),
@@ -1506,7 +1502,7 @@ function ChatsContent() {
             showDivider: entry.showPendingDivider,
             environmentLabel:
               environmentCount > 1 ? (labelByEnvironmentId.get(environmentId) ?? null) : null,
-            machine: listEnvironments.iconByEnvironmentId.get(environmentId),
+            machine: machineByEnvironmentId.get(environmentId),
             sidebarPane: inSidebar,
             projectIconFallbacks: projectIconFallbacksByKey.get(
               `${environmentId}:${entry.pendingTask.projectId}`,
@@ -1628,6 +1624,7 @@ function ChatsContent() {
     jumpHintByKey,
     contextFor,
     labelByEnvironmentId,
+    machineByEnvironmentId,
     projectIconFallbacksByKey,
     operateScopes,
     listEnvironments,

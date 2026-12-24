@@ -27,7 +27,6 @@ import { staleThreadRowEnvironmentIdsAtom, threadEnvironment } from "../../state
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useVisibleSecondClock } from "./use-visible-second-clock";
 import type { ThreadMoveDestination } from "./threadOrder";
-import type { EnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
 import type {
   EnvironmentProject,
   EnvironmentThreadShell,
@@ -38,7 +37,12 @@ import {
   resolveThreadWorkingStartedAt,
   workingDurationShownMs,
 } from "@t3tools/client-runtime/state/models";
-import { type EnvironmentId, type ThreadGroup, type ThreadIssueLink } from "@t3tools/contracts";
+import {
+  type EnvironmentId,
+  type EnvironmentIconKind,
+  type ThreadGroup,
+  type ThreadIssueLink,
+} from "@t3tools/contracts";
 import { toServerClock } from "@t3tools/client-runtime/clock";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { issueChoiceLabels } from "@t3tools/client-runtime/issue-presentation";
@@ -85,7 +89,7 @@ import type { ThreadListProvider } from "../../state/thread-list-environments";
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import { Menu } from "../../components/ui/Menu";
-import { EnvironmentIcon } from "../../components/EnvironmentMachineSymbol";
+import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSymbol";
 import { ThreadGroupIcon, ThreadGroupTint } from "./ThreadGroupEditSheet";
 import { ProjectFavicon } from "../../components/ProjectFavicon";
 import { groupIconFallbacks, sameProjects } from "@t3tools/client-runtime/state/project-grouping";
@@ -3015,7 +3019,7 @@ export function threadRowItemNode(
       return content.environmentLabel ? (
         <View className="min-w-0 flex-row items-center gap-1">
           {content.environmentMachine ? (
-            <EnvironmentIcon
+            <EnvironmentMachineSymbol
               kind={content.environmentMachine}
               size={metrics.machineIconSize}
               tintColorClassName={tone.icon}

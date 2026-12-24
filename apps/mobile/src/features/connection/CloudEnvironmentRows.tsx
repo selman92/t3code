@@ -10,7 +10,7 @@ import {
 } from "@t3tools/client-runtime/connection";
 import {
   type EnvironmentId,
-  type EnvironmentMachineKind,
+  type EnvironmentIconKind,
   type ExecutionEnvironmentDescriptor,
   resolveEnvironmentMachineKind,
 } from "@t3tools/contracts";
@@ -294,7 +294,7 @@ function CloudEnvironmentRowShell(props: {
   readonly disabled?: boolean;
   readonly errorExpanded: boolean;
   readonly label: string;
-  readonly machine: EnvironmentMachineKind;
+  readonly machine: EnvironmentIconKind;
   readonly onToggleError: () => void;
   readonly onValueChange: (enabled: boolean) => void;
   readonly pinned?: boolean;

@@ -8,7 +8,7 @@ import { part, plural, T, useGT, useMessages, Var } from "gt-react";
 import { findRevealRef } from "./markdownFindContext";
 import {
   type EnvironmentId,
-  type EnvironmentMachineKind,
+  type EnvironmentIconKind,
   isThreadMoveMessage,
   type MessageId,
   type OrchestrationV2LinkedSender,
@@ -441,7 +441,7 @@ function ThreadMovedRow(props: {
   const toLabel = useEnvironmentLabel(props.toEnvironmentId);
   const fromMachine = useEnvironmentMachine(fromEnvironmentId);
   const toMachine = useEnvironmentMachine(props.toEnvironmentId);
-  const endpoint = (kind: EnvironmentMachineKind, label: string) => (
+  const endpoint = (kind: EnvironmentIconKind, label: string) => (
     <span className="inline-flex min-w-0 items-center gap-1.5">
       <EnvironmentMachineIcon kind={kind} className="size-3 shrink-0" />
       <span dir="auto" className="truncate font-medium">

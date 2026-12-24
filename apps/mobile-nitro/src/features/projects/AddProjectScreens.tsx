@@ -68,6 +68,7 @@ import { sourceControlEnvironment } from "../../state/sourceControl.ts";
 import { formatQueryError } from "../../state/forge.ts";
 import { ActivityIndicator } from "../../ui/ActivityIndicator.tsx";
 import { Button } from "../../ui/Button.tsx";
+import { EnvironmentIcon } from "../../ui/EnvironmentIcon.tsx";
 import { GroupedRow, GroupedSection } from "../../ui/Grouped.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { useTheme } from "../../ui/theme.ts";
@@ -146,7 +147,14 @@ function EnvironmentChoices(props: {
       {props.environments.map((environment) => (
         <GroupedRow
           key={environment.environmentId}
-          icon="desktopcomputer"
+          icon={
+            <EnvironmentIcon
+              kind={environment.machine}
+              size={22}
+              color={theme.icon}
+              opacity={props.disabled === true || environment.status !== null ? 0.5 : 1}
+            />
+          }
           title={environment.label}
           {...(environment.status === null ? {} : { subtitle: environment.status })}
           disabled={props.disabled === true || environment.status !== null}

@@ -1,10 +1,11 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
-import type { EnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { DraftId } from "~/composerDraftStore";
 import { useComposerDraftStore } from "~/composerDraftStore";
 import {
+  resolveEnvironmentMachineKind,
   type EnvironmentId,
+  type EnvironmentIconKind,
   type ResolvedKeybindingsConfig,
   type ScopedProjectRef,
 } from "@t3tools/contracts";
@@ -41,11 +42,7 @@ import {
   type SidebarProjectSnapshot,
 } from "~/sidebarProjectGrouping";
 import { useProjects } from "~/state/entities";
-import {
-  useEnvironmentIcons,
-  useEnvironments,
-  usePrimaryEnvironmentId,
-} from "~/state/environments";
+import { useEnvironments, usePrimaryEnvironmentId } from "~/state/environments";
 import { ProjectEnvironmentBadge } from "../ProjectEnvironmentBadge";
 import { ProjectFavicon } from "../ProjectFavicon";
 import { isProjectPinShortcut, ProjectPinButton } from "../ProjectPinButton";
@@ -90,7 +87,6 @@ export function DraftHeroHeadline({
   const projects = useProjects();
   const projectGroupingSettings = useClientSettings(selectProjectGroupingSettings);
   const { environments } = useEnvironments();
-  const environmentMachineById = useEnvironmentIcons();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   // A boolean, so typing in a draft does not re-render the hero.
   const isTriageDraftPrompt = useComposerDraftStore((store) =>
@@ -114,6 +110,15 @@ export function DraftHeroHeadline({
   const projectGroups = useSortedProjectGroups(environmentLabelById);
   const pickableGroups = pickableProjectGroups(projectGroups);
   const showProjectEnvironments = projectGroupsSpanEnvironments(projectGroups);
+  const environmentMachineById = new Map(
+    environments.map(
+      (environment) =>
+        [
+          environment.environmentId,
+          resolveEnvironmentMachineKind(environment.serverConfig),
+        ] as const,
+    ),
+  );
   const activeProjectGroup =
     activeProjectRef === null
       ? null

@@ -30,7 +30,7 @@ Run `t3 connect request status` to check progress or `t3 connect request cancel`
 
 Environments use their machine's name. To rename one on every device, choose **Rename…** from its menu in **Settings → Environments**, run `t3 environment name "Big Box"` on the host, or set `"environmentName"` in its `userdata/settings.json`. Connected devices show the new name right away.
 
-The thread list shows the machine's Windows, Apple, or Linux logo beside its name. On web and desktop, choose **Icon** from the same menu to replace the logo on every device. Pick the icon marked **detected** or **default** to bring the logo back.
+Environments show their machine's [Windows, Apple, or Linux logo](./appearance.md#os-icons). To use another icon on every device, choose **Icon** from the same menu on web and desktop. The option marked **detected** or **default** brings the logo back.
 
 ### Approve new devices
 

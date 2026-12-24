@@ -1,37 +1,28 @@
-import {
-  resolveEnvironmentMachineKind,
-  type EnvironmentMachineKind,
-  type ExecutionEnvironmentPlatformOs,
+import type {
+  EnvironmentIconKind,
+  EnvironmentMachineKind,
+  ExecutionEnvironmentPlatformOs,
 } from "@t3tools/contracts";
 
 import type { SourceControlIcon } from "./sourceControlClients.ts";
 
-/** What a thread list draws beside a machine's name: its system's logo, or a machine kind. */
-export type EnvironmentIconKind = EnvironmentMachineKind | "macos" | "windows";
+export type OsLogoKind = Exclude<ExecutionEnvironmentPlatformOs, "unknown">;
 
-const ICON_BY_OS = {
-  darwin: "macos",
-  linux: "linux",
-  windows: "windows",
-  unknown: null,
-} as const satisfies Record<ExecutionEnvironmentPlatformOs, EnvironmentIconKind | null>;
-
-/** An icon the user picked wins over the logo, so the setting keeps its effect in thread lists. */
-export function resolveEnvironmentIconKind(
-  config: Parameters<typeof resolveEnvironmentMachineKind>[0],
-): EnvironmentIconKind {
-  return (
-    config?.settings?.environmentIcon ??
-    (config && ICON_BY_OS[config.environment.platform.os]) ??
-    resolveEnvironmentMachineKind(config)
-  );
+/** The logo drawn with OS icons on, null when there is none, and the machine icon drawn with them off. */
+export function splitEnvironmentIconKind(kind: EnvironmentIconKind): {
+  readonly os: OsLogoKind | null;
+  readonly machine: EnvironmentMachineKind;
+} {
+  const slash = kind.indexOf("/");
+  return {
+    os: slash < 0 ? null : (kind.slice(0, slash) as OsLogoKind),
+    machine: kind.slice(slash + 1) as EnvironmentMachineKind,
+  };
 }
-
-export type OsLogoKind = Extract<EnvironmentIconKind, "macos" | "windows" | "linux">;
 
 /** Apple and Linux marks from Simple Icons (CC0); the Linux one gets Tux's own colors. */
 export const osLogos: Readonly<Record<OsLogoKind, SourceControlIcon>> = {
-  macos: {
+  darwin: {
     viewBox: "0 0 24 24",
     paths: [
       {
@@ -101,7 +92,3 @@ export const osLogos: Readonly<Record<OsLogoKind, SourceControlIcon>> = {
     ],
   },
 };
-
-export function isOsLogoKind(kind: EnvironmentIconKind): kind is OsLogoKind {
-  return kind in osLogos;
-}

@@ -1,10 +1,9 @@
-import type { EnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId, EnvironmentIconKind } from "@t3tools/contracts";
 import { useGT } from "gt-react";
 import { ChevronDownIcon, ChevronUpIcon, ServerIcon } from "lucide-react";
 import { useId, useState } from "react";
 
-import { EnvironmentIcon } from "../EnvironmentMachineIcon";
+import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { Checkbox } from "../ui/checkbox";
 
 export function SidebarEnvironmentFilter(props: {
@@ -81,7 +80,8 @@ export function SidebarEnvironmentFilter(props: {
                   props.onChange(next);
                 }}
               />
-              <EnvironmentIcon
+              <EnvironmentMachineIcon
+                aria-hidden
                 kind={props.machineByEnvironmentId.get(environment.environmentId) ?? "server"}
                 className="size-3.5 shrink-0 text-muted-foreground"
               />

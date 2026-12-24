@@ -367,6 +367,27 @@ export function AppearanceSettingsPanel() {
         <ThreadDetailsItemsRow />
         <SidebarRowLayoutRow />
         <SettingsRow
+          {...searchableSetting("os-icons")}
+          description={gt`Show the Windows, Apple, or Linux logo for each environment. An icon you pick yourself still shows instead.`}
+          resetAction={
+            settings.osIconsEnabled !== DEFAULT_UNIFIED_SETTINGS.osIconsEnabled ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset OS icons to default`}
+                onClick={() =>
+                  updateSettings({ osIconsEnabled: DEFAULT_UNIFIED_SETTINGS.osIconsEnabled })
+                }
+              />
+            ) : null
+          }
+          control={
+            <Switch
+              checked={settings.osIconsEnabled}
+              onCheckedChange={(checked) => updateSettings({ osIconsEnabled: Boolean(checked) })}
+              aria-label={gt`OS icons`}
+            />
+          }
+        />
+        <SettingsRow
           {...searchableSetting("effort-display")}
           description={gt`Show reasoning effort in the composer as its name, such as High, or as bars.`}
           resetAction={

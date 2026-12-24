@@ -110,7 +110,7 @@ function useSampleChipContent(): ThreadRowItemContent {
       m,
     ),
     environmentLabel: gt({ context: "sample machine name" })`Studio Mac`,
-    environmentMachine: "macos",
+    environmentMachine: "darwin/laptop",
     agents: {
       instance: {
         driverKind: ProviderDriverKind.make("codex"),
@@ -258,7 +258,8 @@ export function SettingsThreadRowsRouteScreen() {
     primaryProviders && primaryProviders.length > 0 ? primaryProviders : FALLBACK_PROVIDERS;
   const previewProviderInstanceId =
     previewProviders[0]?.instanceId ?? FALLBACK_PROVIDER_INSTANCE_ID;
-  const localMachine = listEnvironments.iconByEnvironmentId.get(primaryEnvironmentId) ?? "server";
+  const localMachine =
+    listEnvironments.machineByEnvironmentId.get(primaryEnvironmentId) ?? "server";
   const localLabel =
     primaryConnection?.environmentLabel ?? gt({ context: "sample machine name" })`Workstation`;
   const showsEnvironments = several ?? connectionList.length > 1;
@@ -410,7 +411,9 @@ export function SettingsThreadRowsRouteScreen() {
                   environmentLabel={
                     showsEnvironments ? (sample.remote ? remoteLabel : localLabel) : null
                   }
-                  environmentMachine={showsEnvironments && sample.remote ? "macos" : localMachine}
+                  environmentMachine={
+                    showsEnvironments && sample.remote ? "darwin/laptop" : localMachine
+                  }
                   rowLayout={rowLayout}
                   selected={sample.thread.id === selectedId}
                   showTrailingDivider={index < samples.length - 1}

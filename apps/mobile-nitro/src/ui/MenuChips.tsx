@@ -1,3 +1,4 @@
+import type { EnvironmentIconKind } from "@t3tools/contracts";
 import type { NavigationFilter } from "app-t3uikit";
 import {
   Children,
@@ -13,6 +14,7 @@ import {
 import { Platform } from "nitro-ui-core";
 import { ListDataSource, List, type ListRenderers, Text, View } from "nitro-ui-renderer";
 
+import { EnvironmentIcon } from "./EnvironmentIcon.tsx";
 import { Icon } from "./Icon.tsx";
 import { MenuOverlay } from "./MenuButton.tsx";
 import type { FilterGroup } from "./NavigationBar.tsx";
@@ -73,16 +75,19 @@ export function FilterMenuChip(props: {
   readonly onSelect: (id: string) => void;
   readonly active?: boolean;
   readonly icon?: boolean;
-  readonly selectionIcon?: string;
+  readonly machine?: EnvironmentIconKind | undefined;
 }) {
   const theme = useTheme();
   const active = props.active === true;
   const tint = active ? theme.primaryForeground : theme.iconMuted;
-  const icon = props.icon ? "line.3.horizontal.decrease" : props.selectionIcon;
   const { onSelect } = props;
   return (
     <View layout={CHIP_LAYOUT} style={chipStyle(theme, active)}>
-      {icon ? <Icon name={icon} size={15} color={tint} /> : null}
+      {props.icon ? (
+        <Icon name="line.3.horizontal.decrease" size={15} color={tint} />
+      ) : props.machine ? (
+        <EnvironmentIcon kind={props.machine} size={15} color={tint} />
+      ) : null}
       <Text
         fontSize={13}
         fontWeight="medium"
@@ -110,7 +115,7 @@ function MenuChip(props: { readonly group: FilterGroup }) {
   return (
     <FilterMenuChip
       label={label}
-      selectionIcon={selected?.systemImage}
+      machine={group.machine}
       accessibilityTitle={`${group.items[0]?.group ?? ""}: ${label}`}
       items={group.items}
       onSelect={(id) => {

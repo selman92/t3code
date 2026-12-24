@@ -28,13 +28,13 @@ import { useMessages } from "../../i18n/messages.ts";
 import { environmentPresentations } from "../../state/environments.ts";
 import { serverEnvironment } from "../../state/server.ts";
 import { environmentThreadDetails } from "../../state/threads.ts";
+import { EnvironmentIcon } from "../../ui/EnvironmentIcon.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { Shimmer } from "../../ui/Shimmer.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { alert } from "../../ui/uikit.ts";
 import { ProviderIcon, ProviderInstanceIcon } from "../modelPicker/ProviderIcon.tsx";
-import { MACHINE_SYMBOLS } from "../settings/EnvironmentRows.tsx";
 
 type HandoffProvider = ServerProvider & {
   readonly driverKind: ServerProvider["driver"];
@@ -128,8 +128,8 @@ export function ThreadMovedDivider(props: {
   const to = presentations.get(props.toEnvironmentId);
   const endpoint = (entry: NonNullable<typeof from>) => (
     <View layout={{ flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1 }}>
-      <Icon
-        name={MACHINE_SYMBOLS[resolveEnvironmentMachineKind(entry.serverConfig)]}
+      <EnvironmentIcon
+        kind={resolveEnvironmentMachineKind(entry.serverConfig)}
         size={12}
         color={theme.muted}
       />

@@ -757,6 +757,16 @@ export function AppearanceScreen() {
               value={preferencesLoaded ? preferences.usageLimitsShowUsed : null}
               onChange={(usageLimitsShowUsed) => void savePreferences({ usageLimitsShowUsed })}
             />
+            <ToggleRow
+              title={m(msg("OS icons"))}
+              description={m(
+                msg(
+                  "Show the Windows, Apple, or Linux logo for each environment. An icon you pick yourself still shows instead.",
+                ),
+              )}
+              value={preferencesLoaded ? preferences.osIconsEnabled : null}
+              onChange={(osIconsEnabled) => void savePreferences({ osIconsEnabled })}
+            />
           </GroupedSection>
         </>
       ) : null}

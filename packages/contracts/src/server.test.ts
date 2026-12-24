@@ -398,7 +398,22 @@ describe("resolveEnvironmentMachineKind", () => {
     expect(parsed.platform.machine).toBeUndefined();
     expect(
       resolveEnvironmentMachineKind({ environment: parsed, settings: decodeSettings({}) }),
-    ).toBe("server");
+    ).toBe("linux/server");
+  });
+
+  it("leads with the system unless the user picked an icon or the system is unknown", () => {
+    const laptop = { environment: descriptor({ os: "darwin", machine: "laptop" }) };
+
+    expect(resolveEnvironmentMachineKind(laptop)).toBe("darwin/laptop");
+    expect(
+      resolveEnvironmentMachineKind({
+        ...laptop,
+        settings: decodeSettings({ environmentIcon: "cloud" }),
+      }),
+    ).toBe("cloud");
+    expect(resolveEnvironmentMachineKind({ environment: descriptor({ os: "unknown" }) })).toBe(
+      "server",
+    );
   });
 });
 

@@ -33,7 +33,7 @@ import { msg } from "gt-i18n";
 import * as Option from "effect/Option";
 import { Atom } from "effect/reactivity";
 import * as Result from "effect/Result";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { renderRoot, Text, View, ViewController } from "nitro-ui-renderer";
 
 import { m as mNow, type MessageResolver, useMessages } from "../../i18n/messages.ts";
@@ -51,11 +51,12 @@ import {
 } from "../../state/server.ts";
 import { Button } from "../../ui/Button.tsx";
 import { GroupedSection } from "../../ui/Grouped.tsx";
+import { EnvironmentIcon } from "../../ui/EnvironmentIcon.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { ScrollPage } from "../../ui/ScrollPage.tsx";
 import { useTheme } from "../../ui/theme.ts";
-import { MACHINE_SYMBOLS, reconnectEnvironment } from "../settings/EnvironmentRows.tsx";
+import { reconnectEnvironment } from "../settings/EnvironmentRows.tsx";
 import {
   Card,
   RequestError,
@@ -469,7 +470,7 @@ function LinkRequestSheet(props: {
             )),
             <ChoiceRow
               key={ANOTHER_ADDRESS}
-              icon="globe"
+              icon={<Icon name="globe" size={18} color={theme.muted} />}
               title={m(msg("Another address…"))}
               subtitle={m(
                 msg("Link a machine this app does not know, by its https or Tailscale address."),
@@ -658,7 +659,7 @@ function LinkPairingWait(props: {
 }
 
 function ChoiceRow(props: {
-  readonly icon?: string;
+  readonly icon?: ReactNode;
   readonly title: string;
   readonly subtitle?: string;
   readonly selected: boolean;
@@ -683,7 +684,7 @@ function ChoiceRow(props: {
       }}
       style={{ opacity: props.disabled ? 0.5 : 1 }}
     >
-      {props.icon === undefined ? null : <Icon name={props.icon} size={18} color={theme.muted} />}
+      {props.icon}
       <View layout={{ flex: 1, gap: 2 }}>
         <Text fontSize={17} color={theme.foreground} numberOfLines={1} iosRenderer="label">
           {props.title}
@@ -706,6 +707,7 @@ function MachineRow(props: {
   readonly disabled: boolean;
   readonly onPress: () => void;
 }) {
+  const theme = useTheme();
   const m = useMessages();
   const { machine } = props;
   const status = machine.linked
@@ -717,7 +719,7 @@ function MachineRow(props: {
         : m(msg("Not connected"));
   return (
     <ChoiceRow
-      icon={MACHINE_SYMBOLS[machine.machine]}
+      icon={<EnvironmentIcon kind={machine.machine} size={18} color={theme.muted} />}
       title={machine.label}
       {...(status === undefined ? {} : { subtitle: status })}
       selected={props.selected}

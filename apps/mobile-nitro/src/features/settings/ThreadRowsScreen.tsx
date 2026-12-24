@@ -253,7 +253,7 @@ export function ThreadRowsScreen() {
   const localMachine =
     (primaryEnvironment === undefined
       ? undefined
-      : listEnvironments.iconByEnvironmentId.get(primaryEnvironment.environmentId)) ?? "server";
+      : listEnvironments.machineByEnvironmentId.get(primaryEnvironment.environmentId)) ?? "server";
   const localLabel =
     primaryEnvironment?.environmentLabel ?? m(msg({ context: "sample machine name" })`Workstation`);
   const remoteLabel = m(msg({ context: "sample machine name" })`Studio Mac`);
@@ -443,7 +443,7 @@ export function ThreadRowsScreen() {
                           ? remoteLabel
                           : localLabel
                         : null,
-                      machine: showsEnvironments && sample.remote ? "macos" : localMachine,
+                      machine: showsEnvironments && sample.remote ? "darwin/laptop" : localMachine,
                       providers: previewProviders,
                       providerInstance: resolveThreadProviderInstance(
                         previewProviders,

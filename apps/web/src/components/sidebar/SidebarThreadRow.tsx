@@ -32,12 +32,12 @@ import {
   workingDurationShownMs,
 } from "@t3tools/client-runtime/state/models";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
-import type { EnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
 import { secondTick, toServerClock } from "@t3tools/client-runtime/clock";
 import {
   AuthOrchestrationOperateScope,
   type ContextMenuSource,
   type EnvironmentId,
+  type EnvironmentIconKind,
   type ProjectIconColor,
   type ScopedThreadRef,
 } from "@t3tools/contracts";
@@ -99,7 +99,7 @@ import type { SidebarThreadSummary } from "../../types";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
-import { EnvironmentIcon } from "../EnvironmentMachineIcon";
+import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import {
   AlarmClockFilledIcon,
   CircleAlertFilledIcon,
@@ -478,7 +478,7 @@ function SidebarThreadTooltip({
         ) : null}
         {environmentLabel ? (
           <div className="flex min-w-0 items-center gap-2">
-            <EnvironmentIcon
+            <EnvironmentMachineIcon
               kind={environmentMachine}
               className="size-3 shrink-0 stroke-muted-foreground"
             />
@@ -1629,7 +1629,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   );
 
   const environmentIcon = (
-    <EnvironmentIcon
+    <EnvironmentMachineIcon
+      aria-hidden
       kind={props.environmentMachine}
       className="size-3.5 shrink-0 text-icon-muted"
     />

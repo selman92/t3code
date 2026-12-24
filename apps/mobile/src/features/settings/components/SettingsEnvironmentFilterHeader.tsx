@@ -1,4 +1,5 @@
 import { useGT, plural, part } from "gt-react-native";
+import { splitEnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
 import { resolveEnvironmentMachineKind } from "@t3tools/contracts";
 
 import type { AppBarMenu } from "../../../components/ui/AppBar.types";
@@ -47,7 +48,9 @@ export function useSettingsEnvironmentMenu(): AppBarMenu {
           ...availableTargets.map((entry) => ({
             id: `environment:${entry.environmentId}`,
             title: entry.label,
-            icon: ENVIRONMENT_MACHINE_SYMBOLS[resolveEnvironmentMachineKind(entry.serverConfig)],
+            icon: ENVIRONMENT_MACHINE_SYMBOLS[
+              splitEnvironmentIconKind(resolveEnvironmentMachineKind(entry.serverConfig)).machine
+            ],
             subtitle: entry.displayUrl ?? undefined,
             selected: selectedIds === null || selectedIds.has(entry.environmentId),
             onPress: () => toggleEnvironment(entry.environmentId),

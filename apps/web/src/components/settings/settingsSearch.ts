@@ -448,6 +448,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("reasoning effort thinking bars graph word label level composer")],
   },
   {
+    id: "os-icons",
+    title: msg("OS icons"),
+    to: "/settings/appearance",
+    searchTerms: [msg("windows apple mac linux logo machine environment operating system")],
+  },
+  {
     id: "math-rendering",
     title: msg("Render math"),
     to: "/settings/appearance",

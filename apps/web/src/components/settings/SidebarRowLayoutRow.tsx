@@ -45,8 +45,8 @@ import {
   THREAD_SIDEBAR_WIDTH_STORAGE_KEY,
 } from "../threadSidebarWidth";
 import {
-  useEnvironmentIcons,
   useEnvironmentIdentities,
+  useEnvironmentMachines,
   usePrimaryEnvironmentId,
 } from "../../state/environments";
 import { projectGroupsSpanEnvironments } from "../../sidebarProjectGrouping";
@@ -701,7 +701,7 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
   const environmentId = usePrimaryEnvironmentId();
   const multiplePullRequestsSupported = useSupportsMultiplePullRequests(environmentId);
   const environments = useEnvironmentIdentities();
-  const icons = useEnvironmentIcons();
+  const machines = useEnvironmentMachines();
   const providerEntries = useAtomValue(sidebarProviderEntriesAtom);
   const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
   const spansEnvironments = projectGroupsSpanEnvironments(useSidebarProjectGroups());
@@ -811,8 +811,8 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
                 }
                 environmentMachine={
                   showsEnvironments && sample.remote
-                    ? "macos"
-                    : (icons.get(environmentId) ?? "server")
+                    ? "darwin/laptop"
+                    : (machines.get(environmentId) ?? "server")
                 }
                 project={sample.project}
                 projectDisplayName={sample.project.title}

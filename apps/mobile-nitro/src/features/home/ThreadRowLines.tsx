@@ -1,4 +1,3 @@
-import { type EnvironmentIconKind, isOsLogoKind } from "@t3tools/client-runtime/environment-icon";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type {
   ThreadRowProviderInstance,
@@ -9,7 +8,7 @@ import {
   type SidebarRowLayout,
   type SidebarRowToken,
 } from "@t3tools/client-runtime/thread-row-layout";
-import type { EnvironmentId, EnvironmentMachineKind } from "@t3tools/contracts";
+import type { EnvironmentIconKind, EnvironmentId } from "@t3tools/contracts";
 import {
   findSearchTokenRanges,
   splitSearchText,
@@ -19,6 +18,7 @@ import type { ReactNode } from "react";
 import { Platform } from "nitro-ui-core";
 import { Text, View } from "nitro-ui-renderer";
 
+import { EnvironmentIcon } from "../../ui/EnvironmentIcon.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { ProjectFavicon, type ProjectFaviconSource } from "../../ui/ProjectFavicon.tsx";
@@ -28,16 +28,6 @@ import { ProviderIcon, ProviderInstanceIcon } from "../modelPicker/ProviderIcon.
 const TITLE_LINE_HEIGHT = 23;
 const METADATA_LINE_HEIGHT = 17;
 const PROJECT_ICON_SIZE = 20;
-
-export const ENVIRONMENT_MACHINE_SYMBOLS: Record<EnvironmentMachineKind, string> = {
-  server: "server.rack",
-  cloud: "cloud",
-  linux: "terminal",
-  desktop: "desktopcomputer",
-  laptop: "laptopcomputer",
-  "mac-mini": "macmini",
-  "mac-studio": "macstudio",
-};
 
 // One object per shape, so a re-rendered row hands the native view the layout it already has.
 const lineLayouts = new Map<number, ReturnType<typeof makeLineLayout>>();
@@ -233,26 +223,6 @@ function isTextItem(token: SidebarRowToken): boolean {
     token.id === "projectName" ||
     (token.id === "environment" && token.form !== "compact") ||
     (token.id === "branch" && token.form !== "compact")
-  );
-}
-
-export function EnvironmentIcon(props: {
-  readonly kind: EnvironmentIconKind;
-  readonly size: number;
-  readonly color: string;
-  /** The row's title color, for the Apple logo. */
-  readonly foreground: string;
-  readonly opacity?: number;
-}) {
-  const { kind } = props;
-  const logo = isOsLogoKind(kind);
-  return (
-    <Icon
-      name={logo ? `sourcecontrol.os-${kind}` : ENVIRONMENT_MACHINE_SYMBOLS[kind]}
-      size={props.size}
-      color={logo ? props.foreground : props.color}
-      opacity={props.opacity ?? 1}
-    />
   );
 }
 

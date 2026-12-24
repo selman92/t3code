@@ -262,6 +262,8 @@ function settingsSections(input: {
             msg({ context: "settings search keyword" })`remaining`,
             msg({ context: "settings search keyword" })`quota`,
             msg({ context: "settings search keyword" })`percent`,
+            msg("OS icons"),
+            msg({ context: "settings search keyword" })`windows apple linux logo`,
             msg({ context: "settings search keyword" })`theme`,
             msg({ context: "settings search keyword" })`dark mode`,
             msg({ context: "settings search keyword" })`light mode`,

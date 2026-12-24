@@ -33,6 +33,7 @@ import {
   type SpeechCustomWords,
   type SpeechModelUnloadTimeout,
   type VoiceShortcutMode,
+  resolveEnvironmentMachineKind,
 } from "@t3tools/contracts";
 import * as Option from "effect/Option";
 import { createModelSelection, pickModelSelection } from "@t3tools/shared/model";
@@ -51,7 +52,6 @@ import {
   LanguagesIcon,
   KeyRoundIcon,
   LaptopIcon,
-  MonitorIcon,
   MicOffIcon,
   MicIcon,
   PlusIcon,
@@ -105,6 +105,7 @@ import {
 } from "../../speech/useEnvironmentSpeechInput";
 import { ComposerSpeechControls } from "../chat/ComposerSpeechButton";
 import { ProviderModelPicker } from "../chat/ProviderModelPicker";
+import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { SpeechProviderIcon as CloudSpeechLogo } from "./SpeechProviderIcon";
 import { TraitsPicker } from "../chat/TraitsPicker";
 import { VoiceInputSetup } from "../chat/VoiceInputSetup";
@@ -1622,7 +1623,16 @@ export function VoiceSettingsPanel() {
                         <CloudSpeechLogo provider={destination.cloudProvider} />
                       ) : destination.environmentId ||
                         (destinationValue === UNSET && localDefaultEnvironment) ? (
-                        <MonitorIcon aria-hidden className="size-4" />
+                        <EnvironmentMachineIcon
+                          aria-hidden
+                          className="size-4"
+                          kind={resolveEnvironmentMachineKind(
+                            (destination.environmentId
+                              ? chosenEnvironment
+                              : localDefaultEnvironment
+                            )?.serverConfig ?? null,
+                          )}
+                        />
                       ) : (
                         <MicOffIcon aria-hidden className="size-4" />
                       )}
@@ -1679,7 +1689,11 @@ export function VoiceSettingsPanel() {
                       {environmentChoices.map(({ environment, value }) => (
                         <SelectItem key={value} value={value}>
                           <span className="flex items-center gap-2">
-                            <MonitorIcon aria-hidden className="size-4" />
+                            <EnvironmentMachineIcon
+                              aria-hidden
+                              className="size-4"
+                              kind={resolveEnvironmentMachineKind(environment.serverConfig)}
+                            />
                             {environment.label}
                           </span>
                         </SelectItem>

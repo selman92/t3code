@@ -4,6 +4,8 @@ import {
   type NavigationFilter,
   type NavigationMenuItem,
 } from "app-t3uikit";
+import { splitEnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
+import type { EnvironmentIconKind } from "@t3tools/contracts";
 import { msg } from "gt-i18n";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Platform } from "nitro-ui-core";
@@ -11,6 +13,7 @@ import { registerView, type SharedViewProps, viewPropsSetters } from "nitro-ui-r
 
 import { useMessages } from "../i18n/messages.ts";
 import { useInspectorPane } from "../navigation/splitView.ts";
+import { ENVIRONMENT_MACHINE_SYMBOLS } from "./EnvironmentIcon.tsx";
 import { useTheme } from "./theme.ts";
 
 interface NativeProps extends SharedViewProps {
@@ -476,6 +479,8 @@ export function useSearchField(): SearchField {
 export type FilterGroup = {
   readonly items: ReadonlyArray<NavigationFilter>;
   readonly select: (id: string) => boolean;
+  /** The selected environment's icon, for its chip. */
+  readonly machine?: EnvironmentIconKind | undefined;
 };
 
 export function filterGroup<Value extends string>(
@@ -483,7 +488,7 @@ export function filterGroup<Value extends string>(
   options: ReadonlyArray<{
     readonly value: Value;
     readonly label: string;
-    readonly systemImage?: string;
+    readonly machine?: EnvironmentIconKind;
   }>,
   selected: Value,
   onSelect: (value: Value) => void,
@@ -493,7 +498,10 @@ export function filterGroup<Value extends string>(
     items: options.map((option) => ({
       id: id(option.value),
       title: option.label,
-      systemImage: option.systemImage,
+      // Native menus draw only system symbols, so OS logos cannot show in them.
+      systemImage:
+        option.machine &&
+        ENVIRONMENT_MACHINE_SYMBOLS[splitEnvironmentIconKind(option.machine).machine],
       group: title,
       on: option.value === selected,
     })),
@@ -503,6 +511,7 @@ export function filterGroup<Value extends string>(
       onSelect(option.value);
       return true;
     },
+    machine: options.find((option) => option.value === selected)?.machine,
   };
 }
 

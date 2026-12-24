@@ -41,6 +41,8 @@ vi.mock(import("~/state/use-atom-command"), () => ({
   }) as never,
 }));
 
+vi.mock(import("~/hooks/useSettings"), () => ({ useClientSettings: () => true }) as never);
+
 import "~/index.css";
 import { render } from "../../test/render";
 import type { EnvironmentOption } from "./BranchToolbar.logic";

@@ -13,12 +13,12 @@ import { appAtomRegistry } from "../../state/registry.ts";
 import { vcsEnvironment } from "../../state/vcs.ts";
 import { Button } from "../../ui/Button.tsx";
 import { GroupedSection } from "../../ui/Grouped.tsx";
+import { EnvironmentIcon } from "../../ui/EnvironmentIcon.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { NavigationBar } from "../../ui/NavigationBar.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { ScrollPage } from "../../ui/ScrollPage.tsx";
 import { useTheme } from "../../ui/theme.ts";
-import { ENVIRONMENT_MACHINE_SYMBOLS } from "../home/ThreadRowLines.tsx";
 import {
   ConnectionDiagnosisDetails,
   reconnectEnvironment,
@@ -72,12 +72,8 @@ function EnvironmentRow(props: {
             paddingBottom: 12,
           }}
         >
-          <Icon
-            name={
-              ENVIRONMENT_MACHINE_SYMBOLS[
-                resolveEnvironmentMachineKind(presentation?.serverConfig ?? null)
-              ]
-            }
+          <EnvironmentIcon
+            kind={resolveEnvironmentMachineKind(presentation?.serverConfig ?? null)}
             size={20}
             color={theme.iconMuted}
           />

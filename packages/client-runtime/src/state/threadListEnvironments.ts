@@ -1,13 +1,11 @@
 import {
   resolveEnvironmentMachineKind,
   type EnvironmentId,
-  type EnvironmentMachineKind,
+  type EnvironmentIconKind,
   type ServerConfig,
   type ServerProvider,
 } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
-
-import { resolveEnvironmentIconKind, type EnvironmentIconKind } from "../environmentIcon.ts";
 
 export type ThreadListProvider = Pick<
   ServerProvider,
@@ -30,8 +28,7 @@ interface ListEnvironment {
   readonly config: ServerConfig;
   readonly isConnected: boolean;
   readonly providers: ReadonlyArray<ThreadListProvider>;
-  readonly machineKind: EnvironmentMachineKind;
-  readonly iconKind: EnvironmentIconKind;
+  readonly machineKind: EnvironmentIconKind;
   readonly threadAutoSettleOptOut: boolean;
   readonly snoozePresets: ServerConfig["settings"]["snoozePresets"];
 }
@@ -110,7 +107,6 @@ function selectEnvironment(
       ? prior.providers
       : selectedProviders;
   const machineKind = resolveEnvironmentMachineKind(config);
-  const iconKind = resolveEnvironmentIconKind(config);
   const threadAutoSettleOptOut = config.environment.capabilities.threadAutoSettleOptOut === true;
   const snoozePresets =
     prior !== undefined && sameSnoozePresets(prior.snoozePresets, config.settings.snoozePresets)
@@ -121,7 +117,6 @@ function selectEnvironment(
     isConnected,
     providers,
     machineKind,
-    iconKind,
     threadAutoSettleOptOut,
     snoozePresets,
   };
@@ -129,8 +124,7 @@ function selectEnvironment(
 
 interface ThreadListEnvironments {
   readonly providersByEnvironmentId: Map<EnvironmentId, ReadonlyArray<ThreadListProvider>>;
-  readonly machineByEnvironmentId: Map<EnvironmentId, EnvironmentMachineKind>;
-  readonly iconByEnvironmentId: Map<EnvironmentId, EnvironmentIconKind>;
+  readonly machineByEnvironmentId: Map<EnvironmentId, EnvironmentIconKind>;
   readonly settlementEnvironmentIds: Set<EnvironmentId>;
   readonly snoozeEnvironmentIds: Set<EnvironmentId>;
   readonly pinningEnvironmentIds: Set<EnvironmentId>;
@@ -146,8 +140,7 @@ function collectEnvironments(
   previous?: ThreadListEnvironments,
 ): ThreadListEnvironments {
   const nextProvidersByEnvironmentId = new Map<EnvironmentId, ReadonlyArray<ThreadListProvider>>();
-  const nextMachineByEnvironmentId = new Map<EnvironmentId, EnvironmentMachineKind>();
-  const nextIconByEnvironmentId = new Map<EnvironmentId, EnvironmentIconKind>();
+  const nextMachineByEnvironmentId = new Map<EnvironmentId, EnvironmentIconKind>();
   // Every protocol-2 server supports these thread actions; they only wait for its config.
   const nextLoadedEnvironmentIds = new Set<EnvironmentId>();
   const nextAutoSettleOptOutEnvironmentIds = new Set<EnvironmentId>();
@@ -158,12 +151,11 @@ function collectEnvironments(
   >();
   for (const [
     id,
-    { providers, machineKind, iconKind, threadAutoSettleOptOut, isConnected, snoozePresets },
+    { providers, machineKind, threadAutoSettleOptOut, isConnected, snoozePresets },
   ] of environments) {
     nextProvidersByEnvironmentId.set(id, providers);
     nextSnoozePresetsByEnvironmentId.set(id, snoozePresets);
     nextMachineByEnvironmentId.set(id, machineKind);
-    nextIconByEnvironmentId.set(id, iconKind);
     nextLoadedEnvironmentIds.add(id);
     if (threadAutoSettleOptOut) nextAutoSettleOptOutEnvironmentIds.add(id);
     if (isConnected) nextReorderableEnvironmentIds.add(id);
@@ -177,10 +169,6 @@ function collectEnvironments(
     previous !== undefined && sameMap(previous.machineByEnvironmentId, nextMachineByEnvironmentId)
       ? previous.machineByEnvironmentId
       : nextMachineByEnvironmentId;
-  const iconByEnvironmentId =
-    previous !== undefined && sameMap(previous.iconByEnvironmentId, nextIconByEnvironmentId)
-      ? previous.iconByEnvironmentId
-      : nextIconByEnvironmentId;
   const loadedEnvironmentIds =
     previous !== undefined && sameSet(previous.settlementEnvironmentIds, nextLoadedEnvironmentIds)
       ? previous.settlementEnvironmentIds
@@ -204,7 +192,6 @@ function collectEnvironments(
     previous !== undefined &&
     providersByEnvironmentId === previous.providersByEnvironmentId &&
     machineByEnvironmentId === previous.machineByEnvironmentId &&
-    iconByEnvironmentId === previous.iconByEnvironmentId &&
     loadedEnvironmentIds === previous.settlementEnvironmentIds &&
     autoSettleOptOutEnvironmentIds === previous.autoSettleOptOutEnvironmentIds &&
     reorderableEnvironmentIds === previous.pinReorderEnvironmentIds &&
@@ -215,7 +202,6 @@ function collectEnvironments(
   return {
     providersByEnvironmentId,
     machineByEnvironmentId,
-    iconByEnvironmentId,
     settlementEnvironmentIds: loadedEnvironmentIds,
     snoozeEnvironmentIds: loadedEnvironmentIds,
     pinningEnvironmentIds: loadedEnvironmentIds,
@@ -245,7 +231,6 @@ export function createThreadListEnvironmentsAtom(
         prior !== undefined &&
         prior.providers === selected.providers &&
         prior.machineKind === selected.machineKind &&
-        prior.iconKind === selected.iconKind &&
         prior.isConnected === selected.isConnected &&
         prior.snoozePresets === selected.snoozePresets &&
         prior.threadAutoSettleOptOut === selected.threadAutoSettleOptOut;

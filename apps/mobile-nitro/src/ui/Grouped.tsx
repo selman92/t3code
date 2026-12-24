@@ -4,6 +4,7 @@ import {
   Fragment,
   isValidElement,
   memo,
+  type ReactElement,
   type ReactNode,
   useContext,
 } from "react";
@@ -140,7 +141,8 @@ export function GroupedSection(props: {
 }
 
 export const GroupedRow = memo(function GroupedRow(props: {
-  readonly icon?: string;
+  /** A symbol name, or an element drawn at 22 points. */
+  readonly icon?: string | ReactElement;
   readonly iconColor?: ColorValue;
   readonly title: string;
   readonly subtitle?: string;
@@ -163,12 +165,14 @@ export const GroupedRow = memo(function GroupedRow(props: {
   const rowStyle = props.selected === true ? { background: theme.splitSelection } : undefined;
   const children = (
     <>
-      {props.icon === undefined ? null : (
+      {typeof props.icon === "string" ? (
         <Icon
           name={props.icon}
           size={22}
           color={disabled ? theme.tertiary : (props.iconColor ?? tint ?? theme.icon)}
         />
+      ) : (
+        props.icon
       )}
       {props.subtitle === undefined ? (
         <Text
@@ -256,12 +260,14 @@ function SidebarRow(props: Parameters<typeof GroupedRow>[0]) {
       : undefined;
   const children = (
     <>
-      {props.icon === undefined ? null : (
+      {typeof props.icon === "string" ? (
         <Icon
           name={props.icon}
           size={22}
           color={disabled ? theme.tertiary : (props.iconColor ?? tint ?? theme.icon)}
         />
+      ) : (
+        props.icon
       )}
       {props.subtitle === undefined ? (
         <Text

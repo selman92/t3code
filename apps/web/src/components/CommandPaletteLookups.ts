@@ -2,7 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import {
   type ClientSettings,
   type EnvironmentId,
-  type EnvironmentMachineKind,
+  type EnvironmentIconKind,
   resolveEnvironmentMachineKind,
 } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
@@ -28,7 +28,7 @@ interface EnvironmentLocationSource {
   readonly label: string;
   readonly isPrimary: boolean;
   readonly isLocal: boolean;
-  readonly machine: EnvironmentMachineKind;
+  readonly machine: EnvironmentIconKind;
 }
 
 function sameLocationSources(

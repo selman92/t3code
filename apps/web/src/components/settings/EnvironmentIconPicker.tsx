@@ -1,3 +1,4 @@
+import { splitEnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
 import {
   AuthSettingsWriteScope,
   ENVIRONMENT_MACHINE_KINDS,
@@ -53,6 +54,9 @@ export function EnvironmentIconMenu({
     : "denied";
   const lock = resolveEnvironmentIconPickerLock({ serverConfig, operateAccess }, resolve);
   const detected = serverConfig?.environment.platform.machine ?? "server";
+  const automatic = resolveEnvironmentMachineKind(
+    serverConfig && { environment: serverConfig.environment },
+  );
   const resolved = resolveEnvironmentMachineKind(serverConfig);
 
   return (
@@ -71,7 +75,7 @@ export function EnvironmentIconMenu({
           </>
         ) : null}
         <MenuRadioGroup
-          value={resolved}
+          value={splitEnvironmentIconKind(resolved).machine}
           onValueChange={(next) => {
             if (lock !== null || !isEnvironmentMachineKind(next)) return;
             updateSettings({ environmentIcon: next === detected ? null : next });
@@ -80,7 +84,10 @@ export function EnvironmentIconMenu({
           {ENVIRONMENT_MACHINE_KINDS.map((kind) => (
             <MenuRadioItem key={kind} value={kind} disabled={lock !== null}>
               <span className="flex min-w-0 items-center gap-2">
-                <EnvironmentMachineIcon kind={kind} className="size-3.5 shrink-0" />
+                <EnvironmentMachineIcon
+                  kind={kind === detected ? automatic : kind}
+                  className="size-3.5 shrink-0"
+                />
                 <span className="min-w-0 flex-1 truncate">
                   {resolve(ENVIRONMENT_MACHINE_KIND_LABELS[kind])}
                 </span>

@@ -3,6 +3,7 @@ import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels
 import { weekdayShortLabel } from "@t3tools/client-runtime/weekday-label";
 import * as Dialog from "../../components/ui/Dialog";
 import { useAtomValue } from "@effect/atom-react";
+import { splitEnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
 import {
   AuthOrchestrationOperateScope,
   clampManagedRuntimeMode,
@@ -991,7 +992,8 @@ function TaskForm({
                     title: target.label,
                     image:
                       ENVIRONMENT_MACHINE_SYMBOLS[
-                        resolveEnvironmentMachineKind(target.serverConfig)
+                        splitEnvironmentIconKind(resolveEnvironmentMachineKind(target.serverConfig))
+                          .machine
                       ],
                     state: target.environmentId === environmentId ? "on" : undefined,
                   }))

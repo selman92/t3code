@@ -129,6 +129,10 @@ export const usageLimitsShowUsedAtom = Atom.make((get): boolean | null => {
   if (!AsyncResult.isSuccess(preferences) || preferences.waiting) return null;
   return preferences.value.usageLimitsShowUsed === true;
 });
+export const osIconsEnabledAtom = Atom.make((get) => {
+  const preferences = get(mobilePreferencesAtom);
+  return !AsyncResult.isSuccess(preferences) || preferences.value.osIconsEnabled !== false;
+});
 
 export function resizeImageAttachmentsFromPreferences(
   preferences: MobilePreferences.Preferences | undefined,

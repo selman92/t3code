@@ -3,6 +3,7 @@ import * as Schema from "effect/Schema";
 import { AcpRegistryUrlAuthAction } from "./acpRegistry.ts";
 import {
   type EnvironmentMachineKind,
+  type ExecutionEnvironmentPlatformOs,
   ExecutionEnvironmentDescriptor,
   ServerSelfUpdateMethod,
 } from "./environment.ts";
@@ -1319,13 +1320,20 @@ export function expandCompactServerConfig(config: CompactServerConfig): ServerCo
   };
 }
 
+/** A machine's kind, after its system ("darwin/laptop") unless the user picked the icon. */
+export type EnvironmentIconKind =
+  | EnvironmentMachineKind
+  | `${Exclude<ExecutionEnvironmentPlatformOs, "unknown">}/${EnvironmentMachineKind}`;
+
 export function resolveEnvironmentMachineKind(
   config: {
     readonly environment: Pick<ExecutionEnvironmentDescriptor, "platform">;
     readonly settings?: Pick<ServerSettings, "environmentIcon">;
   } | null,
-): EnvironmentMachineKind {
-  return config?.settings?.environmentIcon ?? config?.environment.platform.machine ?? "server";
+): EnvironmentIconKind {
+  if (config?.settings?.environmentIcon) return config.settings.environmentIcon;
+  const { os = "unknown", machine = "server" } = config?.environment.platform ?? {};
+  return os === "unknown" ? machine : `${os}/${machine}`;
 }
 
 const ServerUpsertKeybindingReplaceTarget = Schema.Struct({
