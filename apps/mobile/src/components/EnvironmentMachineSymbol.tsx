@@ -1,21 +1,16 @@
 import { useAtomValue } from "@effect/atom-react";
 import { osLogos, splitEnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
-import type { EnvironmentIconKind, EnvironmentMachineKind } from "@t3tools/contracts";
+import { MACHINE_SYMBOLS } from "@t3tools/client-runtime/machine-symbols";
+import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
+import type { EnvironmentIconKind } from "@t3tools/contracts/server";
 import { msg, useMessages, type Msg } from "gt-react-native";
 
 import { SourceControlIcon } from "../features/projects/SourceControlIcon";
 import { osIconsEnabledAtom } from "../state/preferences";
 import { SymbolView, type AppSymbolName } from "./ui/AppSymbol";
 
-export const ENVIRONMENT_MACHINE_SYMBOLS = {
-  server: "server.rack",
-  cloud: "cloud",
-  linux: "terminal",
-  desktop: "desktopcomputer",
-  laptop: "laptopcomputer",
-  "mac-mini": "macmini",
-  "mac-studio": "macstudio",
-} as const satisfies Record<EnvironmentMachineKind, AppSymbolName>;
+export const ENVIRONMENT_MACHINE_SYMBOLS: typeof MACHINE_SYMBOLS &
+  Record<EnvironmentMachineKind, AppSymbolName> = MACHINE_SYMBOLS;
 
 const ENVIRONMENT_MACHINE_KIND_LABELS: Record<EnvironmentMachineKind, string | Msg> = {
   server: msg({ context: "machine type" })`Server`,

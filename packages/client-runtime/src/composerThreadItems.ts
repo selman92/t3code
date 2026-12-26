@@ -1,10 +1,7 @@
-import {
-  isListedThreadLineage,
-  type EnvironmentId,
-  type EnvironmentIconKind,
-  type ScopedThreadRef,
-  type ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import { isListedThreadLineage } from "@t3tools/contracts/orchestrationV2";
+import type { EnvironmentIconKind } from "@t3tools/contracts/server";
 import { foldSearchQuery, rankSearchItems, scoreThreadSearch } from "@t3tools/shared/paletteSearch";
 import { fileBasename } from "@t3tools/shared/path";
 

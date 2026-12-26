@@ -106,8 +106,9 @@ export function GroupedSection(props: {
           ? rows.map((row, index) => (
               <Fragment key={isValidElement(row) ? row.key : index}>
                 {index > 0 ? (
+                  // iOS layout snaps to whole points, so a thinner line can round to nothing.
                   <View
-                    layout={{ height: 0.5, marginLeft: 18 }}
+                    layout={{ height: 1, marginLeft: 18 }}
                     style={{ background: theme.separator }}
                   />
                 ) : null}
@@ -146,6 +147,8 @@ export const GroupedRow = memo(function GroupedRow(props: {
   readonly iconColor?: ColorValue;
   readonly title: string;
   readonly subtitle?: string;
+  /** Lines the subtitle may take, 2 by default; 0 shows all of it. */
+  readonly subtitleLines?: number;
   readonly detail?: string;
   readonly chevron?: boolean;
   readonly tint?: ColorValue;
@@ -194,7 +197,11 @@ export const GroupedRow = memo(function GroupedRow(props: {
           >
             {props.title}
           </Text>
-          <Text fontSize={size("footnote")} color={theme.muted} numberOfLines={2}>
+          <Text
+            fontSize={size("footnote")}
+            color={theme.muted}
+            numberOfLines={props.subtitleLines ?? 2}
+          >
             {props.subtitle}
           </Text>
         </View>

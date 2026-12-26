@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { ProviderInstanceId, ProviderThreadId } from "@t3tools/contracts";
+import { ProviderThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import {
   backgroundWorkHoldsCompletion,
   derivePendingBackgroundWork,
@@ -609,6 +610,23 @@ describe("deriveRunningSubagents", () => {
       { taskId: "follow-up-1", kind: "subagent" },
     ]);
     // Its instance id belongs to the linked environment, so no provider here claims it.
+    expect(deriveRunningSubagents(input)).toEqual({ count: 1, providers: [] });
+  });
+
+  it("lists work the active provider kept running through a rollback", () => {
+    const input = {
+      latestRun: { id: "run-2" as never, ordinal: 2, status: "rolled_back" as const },
+      activeProviderThreadId: "pt-1",
+      providerThreads: [
+        {
+          id: "pt-1" as never,
+          rollbackKeptBackgroundWork: true as const,
+          pendingBackgroundTasks: [{ taskId: "kept-bg", kind: "subagent" as const }],
+        },
+      ],
+      turnItems: [],
+    };
+    expect(derivePendingBackgroundWork(input)).toMatchObject([{ taskId: "kept-bg" }]);
     expect(deriveRunningSubagents(input)).toEqual({ count: 1, providers: [] });
   });
 

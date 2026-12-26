@@ -1,3 +1,4 @@
+import { MACHINE_SYMBOLS } from "@t3tools/client-runtime/machine-symbols";
 import { ThreadGroupTint } from "./ThreadGroupEditSheet.tsx";
 import { toServerClock } from "@t3tools/client-runtime/clock";
 import { issueChoiceLabels } from "@t3tools/client-runtime/issue-presentation";
@@ -36,7 +37,10 @@ import {
   type ThreadListThreadRow,
   type ThreadListVariant,
 } from "@t3tools/client-runtime/state/thread-list";
-import type { ThreadGroupRow } from "@t3tools/client-runtime/state/thread-groups";
+import {
+  threadGroupRowLayout,
+  type ThreadGroupRow,
+} from "@t3tools/client-runtime/state/thread-groups";
 import type { ThreadListProvider } from "@t3tools/client-runtime/state/thread-list-environments";
 import {
   providerInstanceNameLabel,
@@ -52,8 +56,11 @@ import {
   MOBILE_DEFAULT_STORED_LAYOUT,
   type SidebarRowLayout,
 } from "@t3tools/client-runtime/thread-row-layout";
-import { type EnvironmentIconKind, type EnvironmentId, type ThreadGroup } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
+import type { EnvironmentIconKind } from "@t3tools/contracts/server";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
+import { themeColorWithAlpha } from "@t3tools/shared/mobileTheme";
 import { findSearchTokenRanges, splitSearchText } from "@t3tools/shared/paletteSearch";
 import { msg, type Msg } from "gt-i18n";
 import { sameProjects } from "@t3tools/client-runtime/state/project-grouping";
@@ -76,7 +83,7 @@ import { serverEnvironment } from "../../state/server.ts";
 import { environmentServerConfigsAtom, useNowAfter } from "../../state/threadList.ts";
 import { environmentThreadShells, warmThread } from "../../state/threads.ts";
 import { type MenuEntry, ContextMenu } from "../../ui/ContextMenu.tsx";
-import { ENVIRONMENT_MACHINE_SYMBOLS, EnvironmentIcon } from "../../ui/EnvironmentIcon.tsx";
+import { EnvironmentIcon } from "../../ui/EnvironmentIcon.tsx";
 import { Icon, preloadIcons } from "../../ui/Icon.tsx";
 import { MenuOverlay } from "../../ui/MenuButton.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
@@ -110,6 +117,7 @@ import {
 // apps/mobile's ThreadListRow (features/threads/thread-list-items.tsx) and its metrics: body
 // text 16/23, label text 13/17, a 20 pt project icon, 20/10 row padding.
 const TITLE_LINE_HEIGHT = 23;
+const METADATA_LINE_HEIGHT = 17;
 const PROJECT_ICON_SIZE = 20;
 const TITLE_INSET = PROJECT_ICON_SIZE + 8;
 
@@ -210,7 +218,12 @@ const SIDEBAR_FOLDER_ROW_LAYOUT = {
   paddingLeft: 38.5,
   paddingRight: 10.5,
 } as const;
-const TOP_ROW_LAYOUT = { flexDirection: "row" as const, alignItems: "flex-start" as const, gap: 8 };
+const TOP_ROW_LAYOUT = {
+  flexDirection: "row" as const,
+  alignItems: "flex-start" as const,
+  gap: 8,
+  minHeight: TITLE_LINE_HEIGHT * 2,
+};
 const PROJECT_ICON_WRAP_LAYOUT = { height: TITLE_LINE_HEIGHT, justifyContent: "center" as const };
 const FLEX_ONE_LAYOUT = { flex: 1 } as const;
 const CARD_TITLE_LAYOUT = { ...FLEX_ONE_LAYOUT, ...TITLE_TEXT_LAYOUT };
@@ -251,12 +264,14 @@ const SUB_ROW_INSET_LAYOUT = {
   marginTop: 4,
   flexDirection: "row" as const,
   alignItems: "center" as const,
+  minHeight: METADATA_LINE_HEIGHT,
   paddingLeft: TITLE_INSET,
 };
 const SUB_ROW_FLUSH_LAYOUT = {
   marginTop: 4,
   flexDirection: "row" as const,
   alignItems: "center" as const,
+  minHeight: METADATA_LINE_HEIGHT,
   paddingLeft: 0,
 };
 const SEARCH_INSET_LAYOUT = { marginTop: 4, paddingLeft: TITLE_INSET } as const;
@@ -364,6 +379,7 @@ export function themeRowStyles(theme: Theme) {
 /** What a row reads beyond its list item; rows re-render when any of it changes. */
 export interface ThreadRowContext {
   readonly project: EnvironmentProject | null;
+  readonly projectDisplayName: string | null;
   /** Projects whose icons the row tries, in order, when its own checkout has none. */
   readonly projectIconFallbacks: ReadonlyArray<EnvironmentProject> | undefined;
   readonly canOperate: boolean;
@@ -545,7 +561,7 @@ function preloadRowIcons(theme: Theme, tone: ThreadRowTone) {
       size: 12,
       color,
     })),
-    ...Object.values(ENVIRONMENT_MACHINE_SYMBOLS).map((name) => ({
+    ...Object.values(MACHINE_SYMBOLS).map((name) => ({
       name,
       size: 13,
       color: tone.tertiary,
@@ -701,6 +717,7 @@ function filterMenu(entries: ReadonlyArray<MenuEntry>, keep: (id: string) => boo
 type CardContext = Pick<
   ThreadRowContext,
   | "project"
+  | "projectDisplayName"
   | "projectIconFallbacks"
   | "environmentLabel"
   | "machine"
@@ -775,6 +792,7 @@ function slimIssuesContent(
     environmentId: thread.environmentId,
     title: thread.title,
     project: null,
+    projectDisplayName: null,
     branch: null,
     issues: thread.issues,
     issueAction,
@@ -828,7 +846,9 @@ export function threadCardLines(props: ThreadCardProps, theme: Theme, m: Message
     tone.status ?? (card.showsWoke ? theme.working : (card.entry?.color(theme) ?? tone.time));
   return (
     <ThreadRowLines
-      layout={outline?.differences.layout ?? context.rowLayout}
+      layout={
+        outline ? threadGroupRowLayout(outline.differences, context.rowLayout) : context.rowLayout
+      }
       projectIconReplacement={props.projectIconReplacement}
       content={{
         tone,
@@ -848,9 +868,10 @@ export function threadCardLines(props: ThreadCardProps, theme: Theme, m: Message
                 faviconPath: project.faviconPath,
                 projectIcon: project.projectIcon,
               },
+        projectDisplayName: context.projectDisplayName,
         projectIconFallbacks: context.projectIconFallbacks,
         branch: thread.branch,
-        isWorktree: Boolean(thread.worktreePath?.trim()),
+        isWorktree: !project?.isScratch && Boolean(thread.worktreePath?.trim()),
         issues: thread.issues,
         issueAction: live?.onOpenIssues,
         pr:
@@ -1559,7 +1580,7 @@ function ThreadListRowView(props: ThreadRowData) {
         style={{
           cornerRadius: matchProjectIcon ? PROJECT_ICON_SIZE / 2 : 11,
           background: multiSelected ? theme.primary : undefined,
-          borderColor: multiSelected ? theme.primary : theme.variables["--color-secondary-border"],
+          borderColor: multiSelected ? theme.primary : themeColorWithAlpha(theme.foreground, 0.55),
         }}
       >
         {multiSelected ? <Icon name="checkmark" size={12} color={theme.primaryForeground} /> : null}

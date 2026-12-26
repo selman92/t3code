@@ -1,5 +1,6 @@
 import { osLogos, splitEnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
-import type { EnvironmentIconKind, EnvironmentMachineKind } from "@t3tools/contracts";
+import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
+import type { EnvironmentIconKind } from "@t3tools/contracts/server";
 import { msg, type Msg } from "gt-react";
 import { CloudIcon, LaptopIcon, MonitorIcon, ServerIcon, type LucideProps } from "lucide-react";
 import type { FunctionComponent, SVGProps } from "react";

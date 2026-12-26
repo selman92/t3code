@@ -1,4 +1,4 @@
-import type { EnvironmentIconKind } from "@t3tools/contracts";
+import type { EnvironmentIconKind } from "@t3tools/contracts/server";
 import type { NavigationFilter } from "app-t3uikit";
 import {
   Children,

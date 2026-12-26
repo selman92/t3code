@@ -1,20 +1,14 @@
 import { useAtomValue } from "@effect/atom-react";
 import { splitEnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
-import type { EnvironmentIconKind, EnvironmentMachineKind } from "@t3tools/contracts";
+import { MACHINE_SYMBOLS } from "@t3tools/client-runtime/machine-symbols";
+import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
+import type { EnvironmentIconKind } from "@t3tools/contracts/server";
 
 import { preferencesAtom } from "../state/preferences.ts";
 import { Icon } from "./Icon.tsx";
 import { useTheme } from "./theme.ts";
 
-export const ENVIRONMENT_MACHINE_SYMBOLS: Record<EnvironmentMachineKind, string> = {
-  server: "server.rack",
-  cloud: "cloud",
-  linux: "terminal",
-  desktop: "desktopcomputer",
-  laptop: "laptopcomputer",
-  "mac-mini": "macmini",
-  "mac-studio": "macstudio",
-};
+export const ENVIRONMENT_MACHINE_SYMBOLS: Record<EnvironmentMachineKind, string> = MACHINE_SYMBOLS;
 
 export function EnvironmentIcon(props: {
   readonly kind: EnvironmentIconKind;

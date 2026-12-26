@@ -1,4 +1,5 @@
-import type { EnvironmentId, EnvironmentIconKind } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentIconKind } from "@t3tools/contracts/server";
 import { useGT } from "gt-react";
 import { ChevronDownIcon, ChevronUpIcon, ServerIcon } from "lucide-react";
 import { useId, useState } from "react";

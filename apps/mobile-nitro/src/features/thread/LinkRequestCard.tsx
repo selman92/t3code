@@ -22,16 +22,13 @@ import {
   runAtomCommand,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import {
-  AuthAccessWriteScope,
-  type AuthMcpClientAccess,
-  type EnvironmentId,
-  type OrchestrationV2ProjectedTurnItem,
-} from "@t3tools/contracts";
+import { AuthAccessWriteScope, type AuthMcpClientAccess } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orchestrationV2";
 import { T3UIKit } from "app-t3uikit";
 import { msg } from "gt-i18n";
 import * as Option from "effect/Option";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import * as Result from "effect/Result";
 import { type ReactNode, useRef, useState } from "react";
 import { renderRoot, Text, View, ViewController } from "nitro-ui-renderer";
@@ -419,7 +416,7 @@ function LinkRequestSheet(props: {
         <Text fontSize={14} lineHeight={20} color={theme.muted}>
           {m(
             msg(
-              "Agents here can then launch, message and wait on threads there. It appears under Authorized clients in that machine's Sharing & access, where it can be revoked.",
+              "Agents here can then launch, message and wait on threads there. It appears under Clients in that machine's Sharing & access, where it can be revoked.",
             ),
           )}
         </Text>
@@ -538,11 +535,11 @@ function LinkRequestSheet(props: {
                 {targetName === null
                   ? m(
                       msg(
-                        "Create a link on a machine: Settings → Sharing & access → Authorized clients → Create link, then paste its code here.",
+                        "Create a link on a machine: Settings → Sharing & access → Clients → Create link, then paste its code here.",
                       ),
                     )
                   : m(
-                      msg`Create a link on ${{ targetName }}: Settings → Sharing & access → Authorized clients → Create link, then paste its code here.`,
+                      msg`Create a link on ${{ targetName }}: Settings → Sharing & access → Clients → Create link, then paste its code here.`,
                     )}
               </RequestNote>
             </View>

@@ -1,8 +1,9 @@
+import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 import { speechLanguageLabel } from "@t3tools/client-runtime/speech-model-search";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { plural, part, T, useGT, useLocale, Var } from "gt-react";
 import * as Option from "effect/Option";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
   cancelSpeechSynthesisModelDownload,
   downloadSpeechSynthesisModel,
@@ -14,22 +15,20 @@ import {
   speechModelDownloadErrorDetail,
 } from "@t3tools/client-runtime/voice-input";
 import type { PreparedConnection } from "@t3tools/client-runtime/connection";
+import { AuthFilesystemReadScope, AuthSettingsWriteScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   CloudSpeechSynthesisProvider,
-  AuthFilesystemReadScope,
-  AuthSettingsWriteScope,
-  CLOUD_SPEECH_PROVIDER_NAMES,
   READ_ALOUD_LABELS,
   READ_ALOUD_SPEEDS,
-  type EnvironmentId,
   EMPTY_SPEECH_SYNTHESIS_CATALOG,
+  WORD_TIMING_MODEL_ID,
   type ReadAloudSettings,
   type SpeechSynthesisCatalog,
   type SpeechSynthesisModelInstall,
   type SpeechSynthesisProvider,
-  resolveEnvironmentMachineKind,
-  WORD_TIMING_MODEL_ID,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/readAloud";
+import { CLOUD_SPEECH_PROVIDER_NAMES } from "@t3tools/contracts/speech";
 import { foldSearchText } from "@t3tools/shared/path";
 import {
   getClientSettings,
@@ -745,10 +744,10 @@ export function ReadAloudSettingsSection() {
                         {settings.provider === "local" ? (
                           <EnvironmentMachineIcon
                             aria-hidden
-                            className="size-4"
                             kind={resolveEnvironmentMachineKind(
                               selectedEnvironment?.serverConfig ?? null,
                             )}
+                            className="size-4"
                           />
                         ) : (
                           <SpeechProviderIcon provider={settings.provider} />
@@ -807,8 +806,8 @@ export function ReadAloudSettingsSection() {
                             <span className="flex items-center gap-2">
                               <EnvironmentMachineIcon
                                 aria-hidden
-                                className="size-4"
                                 kind={resolveEnvironmentMachineKind(environment.serverConfig)}
+                                className="size-4"
                               />
                               {environment.label}
                             </span>

@@ -5,7 +5,7 @@ import {
   type NavigationMenuItem,
 } from "app-t3uikit";
 import { splitEnvironmentIconKind } from "@t3tools/client-runtime/environment-icon";
-import type { EnvironmentIconKind } from "@t3tools/contracts";
+import type { EnvironmentIconKind } from "@t3tools/contracts/server";
 import { msg } from "gt-i18n";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Platform } from "nitro-ui-core";
@@ -234,6 +234,8 @@ export function NavigationBar(props: {
    */
   readonly confirm?: {
     readonly label: string;
+    /** Goes on to another page, so it isn't drawn as a checkmark, which says it is done. */
+    readonly forward?: boolean;
     readonly onPress: () => void;
     readonly disabled?: boolean;
     readonly busyLabel?: string | undefined;
@@ -295,7 +297,13 @@ export function NavigationBar(props: {
     ...(props.menusFirst === true ? [] : inlineMenuActions),
     ...(confirm === undefined || confirm.disabled === true || confirm.busyLabel !== undefined
       ? []
-      : [{ id: CONFIRM_ACTION, title: confirm.label, systemImage: "checkmark" }]),
+      : [
+          {
+            id: CONFIRM_ACTION,
+            title: confirm.label,
+            systemImage: confirm.forward === true ? "arrow.right" : "checkmark",
+          },
+        ]),
     ...(hasInspectorClose
       ? [{ id: "inspector-close", title: m(msg("Close")), systemImage: "xmark" }]
       : []),
@@ -489,6 +497,7 @@ export function filterGroup<Value extends string>(
     readonly value: Value;
     readonly label: string;
     readonly machine?: EnvironmentIconKind;
+    readonly systemImage?: string;
   }>,
   selected: Value,
   onSelect: (value: Value) => void,
@@ -500,8 +509,9 @@ export function filterGroup<Value extends string>(
       title: option.label,
       // Native menus draw only system symbols, so OS logos cannot show in them.
       systemImage:
-        option.machine &&
-        ENVIRONMENT_MACHINE_SYMBOLS[splitEnvironmentIconKind(option.machine).machine],
+        option.machine !== undefined
+          ? ENVIRONMENT_MACHINE_SYMBOLS[splitEnvironmentIconKind(option.machine).machine]
+          : option.systemImage,
       group: title,
       on: option.value === selected,
     })),

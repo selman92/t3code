@@ -1,8 +1,8 @@
 import type {
-  EnvironmentIconKind,
   EnvironmentMachineKind,
   ExecutionEnvironmentPlatformOs,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/environment";
+import type { EnvironmentIconKind } from "@t3tools/contracts/server";
 
 import type { SourceControlIcon } from "./sourceControlClients.ts";
 
